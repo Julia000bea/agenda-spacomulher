@@ -1,7 +1,7 @@
 import type { Appointment, Service } from "./types";
 
 export const toMin = (t: string) => {
-  const [h, m] = t.split(":").map(Number);
+  const [h = 0, m = 0] = t.split(":").map(Number);
   return h * 60 + m;
 };
 export const fromMin = (n: number) =>
@@ -11,7 +11,7 @@ export const isoDate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export const addDays = (iso: string, n: number) => {
-  const [y, m, d] = iso.split("-").map(Number);
+  const [y = 0, m = 1, d = 1] = iso.split("-").map(Number);
   return isoDate(new Date(y, m - 1, d + n));
 };
 
@@ -19,7 +19,7 @@ export const addDays = (iso: string, n: number) => {
 export function findConflict(
   appts: Appointment[],
   services: Service[],
-  cand: { date: string; time: string; serviceId: string; id?: string },
+  cand: { date: string; time: string; serviceId: string; id?: string | undefined },
 ): Appointment | null {
   const dur = (id: string) => services.find((s) => s.id === id)?.duration ?? 0;
   const start = toMin(cand.time);

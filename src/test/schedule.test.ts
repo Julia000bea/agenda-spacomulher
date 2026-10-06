@@ -15,7 +15,7 @@ describe("overlap", () => {
     expect(findConflict(appts, services, { date: "2026-10-06", time: "11:00", serviceId: "s" })).toBeNull();
   });
   it("ignores cancelled appointments", () => {
-    const c = [{ ...appts[0], status: "cancelado" as const }];
+    const c: Appointment[] = [{ ...appts[0]!, status: "cancelado" }];
     expect(findConflict(c, services, { date: "2026-10-06", time: "10:00", serviceId: "s" })).toBeNull();
   });
 });

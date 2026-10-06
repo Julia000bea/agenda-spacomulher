@@ -25,9 +25,9 @@ function Servicos() {
   const s = useStore();
   const [editing, setEditing] = useState<Service | "new" | null>(null);
 
-  function remove(v: Service) {
+  function remove(v: Service): void {
     const used = s.appointments.filter((a) => a.serviceId === v.id).length;
-    if (used) return toast.error(`“${v.name}” está em ${used} agendamento(s) e não pode ser excluído.`);
+    if (used) { toast.error(`“${v.name}” está em ${used} agendamento(s) e não pode ser excluído.`); return; }
     setState((st) => ({ ...st, services: st.services.filter((x) => x.id !== v.id) }));
     toast.success("Serviço excluído");
   }
@@ -72,7 +72,7 @@ function Servicos() {
   );
 }
 
-function ServiceForm({ service, onDone }: { service?: Service; onDone: () => void }) {
+function ServiceForm({ service, onDone }: { service?: Service | undefined; onDone: () => void }) {
   const [name, setName] = useState(service?.name ?? "");
   const [duration, setDuration] = useState(String(service?.duration ?? 60));
   const [price, setPrice] = useState(String(service?.price ?? ""));
