@@ -36,15 +36,16 @@ function Agenda() {
   const active = list.filter((a) => a.status !== "cancelado");
   const total = active.reduce((sum, a) => sum + (s.services.find((v) => v.id === a.serviceId)?.price ?? 0), 0);
 
-  const [y, m, d] = date.split("-").map(Number);
+  const [y = 0, m = 1, d = 1] = date.split("-").map(Number);
   const pretty = new Date(y, m - 1, d).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 
-  function setStatus(a: Appointment, status: Status) {
+  function setStatus(a: Appointment, status: Status): void {
     if (status === "agendado" && a.status === "cancelado") {
       const c = findConflict(s.appointments, s.services, { ...a });
       if (c) {
         const name = s.clients.find((x) => x.id === c.clientId)?.name;
-        return toast.error(`Não dá para reativar: o horário agora está ocupado por ${name} às ${c.time}. Remarque para outro horário.`);
+        toast.error(`Não dá para reativar: o horário agora está ocupado por ${name} às ${c.time}. Remarque para outro horário.`);
+        return;
       }
     }
     setState((st) => ({ ...st, appointments: st.appointments.map((x) => (x.id === a.id ? { ...x, status } : x)) }));
