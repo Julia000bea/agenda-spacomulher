@@ -1,23 +1,173 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { ChevronLeft, ChevronRight, Plus, MessageCircle, Check, CalendarClock, X, RotateCcw } from "lucide-react";
+import { toast } from "sonner";
+import { setState, useStore } from "@/lib/store";
+import { addDays, brl, dayLabel, fillTemplate, findConflict, fromMin, isoDate, toMin, waLink } from "@/lib/schedule";
+import type { Appointment, Status } from "@/lib/types";
+import { AppointmentForm } from "@/components/app/AppointmentForm";
+import { Btn, NotesBadge, StatusChip } from "@/components/app/ui";
+import { ConfirmButton } from "@/components/app/ConfirmButton";
+import { cn } from "@/lib/utils";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Agenda do dia — Ateliê" },
+      { name: "description", content: "Atendimentos do dia, valor previsto e lembretes por WhatsApp." },
+      { property: "og:title", content: "Agenda do dia — Ateliê" },
+      { property: "og:description", content: "Atendimentos do dia, valor previsto e lembretes por WhatsApp." },
+    ],
+  }),
+  component: Agenda,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Agenda() {
+  const s = useStore();
+  const today = isoDate(new Date());
+  const [date, setDate] = useState(today);
+  const [form, setForm] = useState<{ open: boolean; editing: Appointment | null; key: number }>({
+    open: false,
+    editing: null,
+    key: 0,
+  });
+
+  const list = s.appointments.filter((a) => a.date === date).sort((a, b) => a.time.localeCompare(b.time));
+  const active = list.filter((a) => a.status !== "cancelado");
+  const total = active.reduce((sum, a) => sum + (s.services.find((v) => v.id === a.serviceId)?.price ?? 0), 0);
+
+  const [y, m, d] = date.split("-").map(Number);
+  const pretty = new Date(y, m - 1, d).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+
+  function setStatus(a: Appointment, status: Status) {
+    if (status === "agendado" && a.status === "cancelado") {
+      const c = findConflict(s.appointments, s.services, { ...a });
+      if (c) {
+        const name = s.clients.find((x) => x.id === c.clientId)?.name;
+        return toast.error(`Não dá para reativar: o horário agora está ocupado por ${name} às ${c.time}. Remarque para outro horário.`);
+      }
+    }
+    setState((st) => ({ ...st, appointments: st.appointments.map((x) => (x.id === a.id ? { ...x, status } : x)) }));
+    toast.success({ concluido: "Marcado como concluído", cancelado: "Atendimento cancelado", agendado: "Atendimento reativado" }[status]);
+  }
+
+  const open = (editing: Appointment | null) => setForm((f) => ({ open: true, editing, key: f.key + 1 }));
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
+    <div>
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <button aria-label="Dia anterior" onClick={() => setDate(addDays(date, -1))} className="rounded-full p-2.5 hover:bg-muted">
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <div className="text-center">
+          <h1 className="text-2xl font-semibold capitalize">{date === today ? "Hoje" : dayLabel(date, today) === "amanhã" ? "Amanhã" : pretty.split(",")[0]}</h1>
+          <p className="text-sm text-muted-foreground">{pretty}</p>
+        </div>
+        <button aria-label="Próximo dia" onClick={() => setDate(addDays(date, 1))} className="rounded-full p-2.5 hover:bg-muted">
+          <ChevronRight className="h-5 w-5" />
+        </button>
+      </div>
+      {date !== today && (
+        <div className="mb-4 text-center">
+          <Btn variant="soft" className="py-1.5" onClick={() => setDate(today)}>Voltar para hoje</Btn>
+        </div>
+      )}
+
+      <div className="mb-6 grid grid-cols-2 gap-3">
+        <div className="rounded-2xl bg-secondary p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-secondary-foreground/70">Atendimentos</p>
+          <p className="font-display text-3xl font-semibold text-secondary-foreground">{active.length}</p>
+        </div>
+        <div className="rounded-2xl bg-accent p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-accent-foreground/70">Previsto</p>
+          <p className="font-display text-3xl font-semibold text-accent-foreground">{brl(total)}</p>
+        </div>
+      </div>
+
+      {list.length === 0 ? (
+        <div className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">
+          <p className="font-display text-lg">Dia livre por enquanto</p>
+          <p className="text-sm">Toque em “Marcar” para adicionar um atendimento.</p>
+        </div>
+      ) : (
+        <ul className="space-y-3">
+          {list.map((a) => {
+            const c = s.clients.find((x) => x.id === a.clientId);
+            const v = s.services.find((x) => x.id === a.serviceId);
+            const end = fromMin(toMin(a.time) + (v?.duration ?? 0));
+            const msg = fillTemplate(s.template, {
+              nome: c?.name.split(" ")[0] ?? "",
+              servico: v?.name ?? "",
+              dia: dayLabel(a.date, today),
+              hora: a.time,
+            });
+            return (
+              <li key={a.id} className={cn("rounded-2xl border bg-card p-4 shadow-sm", a.status === "cancelado" && "opacity-60")}>
+                <div className="flex gap-4">
+                  <div className="w-14 shrink-0 text-center">
+                    <p className="font-display text-lg font-semibold">{a.time}</p>
+                    <p className="text-xs text-muted-foreground">{end}</p>
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-bold">{c?.name ?? "Cliente removida"}</p>
+                      <StatusChip status={a.status} />
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {v?.name} · {v?.duration} min · {brl(v?.price ?? 0)}
+                    </p>
+                    {c && <NotesBadge notes={c.notes} />}
+                  </div>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2 border-t pt-3">
+                  {a.status === "agendado" && c && (
+                    <a
+                      href={waLink(c.phone, msg)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-whats px-3 py-2 text-sm font-semibold text-primary-foreground"
+                    >
+                      <MessageCircle className="h-4 w-4" /> Lembrete
+                    </a>
+                  )}
+                  {a.status === "agendado" && (
+                    <>
+                      <Btn variant="soft" className="px-3 py-2" onClick={() => setStatus(a, "concluido")}>
+                        <Check className="h-4 w-4" /> Concluir
+                      </Btn>
+                      <Btn variant="ghost" className="px-3 py-2" onClick={() => open(a)}>
+                        <CalendarClock className="h-4 w-4" /> Remarcar
+                      </Btn>
+                      <ConfirmButton onConfirm={() => setStatus(a, "cancelado")} confirmLabel="Confirmar cancelamento">
+                        <X className="h-4 w-4" /> Cancelar
+                      </ConfirmButton>
+                    </>
+                  )}
+                  {a.status !== "agendado" && (
+                    <Btn variant="ghost" className="px-3 py-2" onClick={() => setStatus(a, "agendado")}>
+                      <RotateCcw className="h-4 w-4" /> {a.status === "cancelado" ? "Reativar" : "Desfazer conclusão"}
+                    </Btn>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <Btn
+        onClick={() => open(null)}
+        className="fixed bottom-20 right-4 z-20 px-5 py-3.5 shadow-lg md:static md:mt-6 md:w-full"
+      >
+        <Plus className="h-5 w-5" /> Marcar
+      </Btn>
+
+      <AppointmentForm
+        key={form.key}
+        open={form.open}
+        onOpenChange={(o) => setForm((f) => ({ ...f, open: o }))}
+        editing={form.editing}
+        defaultDate={date}
       />
     </div>
   );
