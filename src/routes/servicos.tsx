@@ -1,0 +1,108 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Plus, Pencil, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { setState, uid, useStore } from "@/lib/store";
+import { brl } from "@/lib/schedule";
+import type { Service } from "@/lib/types";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Btn, ErrorMsg, Field, PageTitle } from "@/components/app/ui";
+import { ConfirmButton } from "@/components/app/ConfirmButton";
+
+export const Route = createFileRoute("/servicos")({
+  head: () => ({
+    meta: [
+      { title: "Serviços — Ateliê" },
+      { name: "description", content: "Catálogo de serviços com duração e preço." },
+      { property: "og:title", content: "Serviços — Ateliê" },
+      { property: "og:description", content: "Catálogo de serviços com duração e preço." },
+    ],
+  }),
+  component: Servicos,
+});
+
+function Servicos() {
+  const s = useStore();
+  const [editing, setEditing] = useState<Service | "new" | null>(null);
+
+  function remove(v: Service) {
+    const used = s.appointments.filter((a) => a.serviceId === v.id).length;
+    if (used) return toast.error(`“${v.name}” está em ${used} agendamento(s) e não pode ser excluído.`);
+    setState((st) => ({ ...st, services: st.services.filter((x) => x.id !== v.id) }));
+    toast.success("Serviço excluído");
+  }
+
+  return (
+    <div>
+      <PageTitle action={<Btn onClick={() => setEditing("new")}><Plus className="h-4 w-4" /> Novo</Btn>}>Serviços</PageTitle>
+      <ul className="space-y-3">
+        {s.services.map((v) => {
+          const used = s.appointments.some((a) => a.serviceId === v.id);
+          return (
+            <li key={v.id} className="flex items-center gap-3 rounded-2xl border bg-card p-4">
+              <div className="min-w-0 flex-1">
+                <p className="font-bold">{v.name}</p>
+                <p className="text-sm text-muted-foreground">{v.duration} min · {brl(v.price)}</p>
+              </div>
+              <button aria-label="Editar" onClick={() => setEditing(v)} className="rounded-full p-2 text-muted-foreground hover:bg-muted">
+                <Pencil className="h-4 w-4" />
+              </button>
+              {used ? (
+                <button aria-label="Excluir" onClick={() => remove(v)} className="rounded-full p-2 text-muted-foreground/50">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              ) : (
+                <ConfirmButton onConfirm={() => remove(v)} confirmLabel="Excluir?" className="px-2.5">
+                  <Trash2 className="h-4 w-4" />
+                </ConfirmButton>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl">{editing === "new" ? "Novo serviço" : "Editar serviço"}</DialogTitle>
+          </DialogHeader>
+          {editing && <ServiceForm service={editing === "new" ? undefined : editing} onDone={() => setEditing(null)} />}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function ServiceForm({ service, onDone }: { service?: Service; onDone: () => void }) {
+  const [name, setName] = useState(service?.name ?? "");
+  const [duration, setDuration] = useState(String(service?.duration ?? 60));
+  const [price, setPrice] = useState(String(service?.price ?? ""));
+  const [error, setError] = useState("");
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const d = Number(duration);
+    const p = Number(price.replace(",", "."));
+    if (!name.trim()) return setError("Informe o nome do serviço.");
+    if (!Number.isInteger(d) || d < 5 || d > 600) return setError("Duração deve ser entre 5 e 600 minutos.");
+    if (!Number.isFinite(p) || p < 0 || price === "") return setError("Informe um preço válido.");
+    const data = { id: service?.id ?? uid(), name: name.trim(), duration: d, price: p };
+    setState((st) => ({
+      ...st,
+      services: service ? st.services.map((x) => (x.id === data.id ? data : x)) : [...st.services, data],
+    }));
+    toast.success("Serviço salvo");
+    onDone();
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4" onChange={() => setError("")}>
+      <Field label="Nome"><input className="field" value={name} onChange={(e) => setName(e.target.value)} /></Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Duração (min)"><input className="field" inputMode="numeric" value={duration} onChange={(e) => setDuration(e.target.value)} /></Field>
+        <Field label="Preço (R$)"><input className="field" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></Field>
+      </div>
+      <ErrorMsg>{error}</ErrorMsg>
+      <Btn type="submit" className="w-full py-3">Salvar</Btn>
+    </form>
+  );
+}

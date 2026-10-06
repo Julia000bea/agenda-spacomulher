@@ -1,0 +1,77 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { setState, useStore } from "@/lib/store";
+import { ClientForm } from "@/components/app/ClientForm";
+import { ConfirmButton } from "@/components/app/ConfirmButton";
+import { StatusChip } from "@/components/app/ui";
+
+export const Route = createFileRoute("/clientes/$id")({
+  head: () => ({
+    meta: [
+      { title: "Ficha da cliente — Ateliê" },
+      { name: "description", content: "Dados, observações e histórico de procedimentos da cliente." },
+      { property: "og:title", content: "Ficha da cliente — Ateliê" },
+      { property: "og:description", content: "Dados, observações e histórico de procedimentos." },
+    ],
+  }),
+  component: Ficha,
+});
+
+function Ficha() {
+  const { id } = Route.useParams();
+  const s = useStore();
+  const nav = useNavigate();
+  const c = s.clients.find((x) => x.id === id);
+  if (!c) return <p className="py-10 text-center text-muted-foreground">Cliente não encontrada. <Link to="/clientes" className="text-primary">Voltar</Link></p>;
+
+  const history = s.appointments
+    .filter((a) => a.clientId === id)
+    .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+
+  function remove() {
+    setState((st) => ({
+      ...st,
+      clients: st.clients.filter((x) => x.id !== id),
+      appointments: st.appointments.filter((a) => a.clientId !== id),
+    }));
+    toast.success("Cliente excluída");
+    nav({ to: "/clientes" });
+  }
+
+  return (
+    <div className="space-y-6">
+      <Link to="/clientes" className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground">
+        <ArrowLeft className="h-4 w-4" /> Clientes
+      </Link>
+      <h1 className="text-3xl font-semibold">{c.name}</h1>
+      <section className="rounded-2xl border bg-card p-4">
+        <ClientForm key={c.id} client={c} onDone={() => {}} />
+      </section>
+      <section>
+        <h2 className="mb-3 text-xl font-semibold">Histórico</h2>
+        {history.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nenhum procedimento ainda.</p>
+        ) : (
+          <ul className="divide-y rounded-2xl border bg-card">
+            {history.map((a) => {
+              const [y, m, d] = a.date.split("-");
+              return (
+                <li key={a.id} className="flex items-center justify-between gap-3 p-3.5">
+                  <div>
+                    <p className="font-semibold">{s.services.find((v) => v.id === a.serviceId)?.name}</p>
+                    <p className="text-sm text-muted-foreground">{d}/{m}/{y} · {a.time}</p>
+                  </div>
+                  <StatusChip status={a.status} />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+      <ConfirmButton onConfirm={remove} confirmLabel="Excluir cliente e histórico?">
+        <Trash2 className="h-4 w-4" /> Excluir cliente
+      </ConfirmButton>
+    </div>
+  );
+}
