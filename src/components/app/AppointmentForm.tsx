@@ -42,7 +42,7 @@ export function AppointmentForm({
     setState((st) => ({
       ...st,
       appointments: editing
-        ? st.appointments.map((a) => (a.id === editing.id ? { ...a, clientId, serviceId, date, time, lembrete_enviado_em: a.date === date && a.time === time ? a.lembrete_enviado_em : null } : a))
+        ? st.appointments.map((a) => (a.id === editing.id ? { ...a, clientId, serviceId, date, time, lembrete_enviado_em: a.date === date && a.time === time ? (a.lembrete_enviado_em ?? null) : null } : a))
         : [...st.appointments, { id: uid(), clientId, serviceId, date, time, status: "agendado" }],
     }));
     toast.success(editing ? "Atendimento remarcado" : "Atendimento marcado");
