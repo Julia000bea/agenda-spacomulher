@@ -61,16 +61,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Ateliê — Gestão da clínica" },
+      { title: "Spaço Mulher — Gestão da clínica" },
       { name: "description", content: "Agenda, clientes, serviços e lembretes por WhatsApp para sua clínica de estética." },
-      { property: "og:title", content: "Ateliê — Gestão da clínica" },
+      { property: "og:title", content: "Spaço Mulher — Gestão da clínica" },
       { property: "og:description", content: "Agenda, clientes, serviços e lembretes por WhatsApp." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -120,7 +120,14 @@ function RootComponent() {
       <div className="min-h-screen pb-24 md:pb-8">
         <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
           <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-            <Link to="/" className="font-display text-xl font-semibold text-primary">Spaço Mulher&nbsp;{"\n"}estética corporal e facial</Link>
+            <Link to="/" className="leading-none">
+              <span className="block font-display text-xl font-semibold uppercase tracking-[0.12em] text-primary">
+                Spaço<span className="font-light">Mulher</span>
+              </span>
+              <span className="mt-1 block w-fit rounded-sm bg-primary px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.22em] text-primary-foreground">
+                Estética corporal e facial
+              </span>
+            </Link>
             <nav className="hidden gap-1 md:flex">
               {nav.map((n) => (
                 <Link

@@ -9,13 +9,14 @@ import { AppointmentForm } from "@/components/app/AppointmentForm";
 import { Btn, NotesBadge, StatusChip } from "@/components/app/ui";
 import { ConfirmButton } from "@/components/app/ConfirmButton";
 import { cn } from "@/lib/utils";
+import logoAsset from "@/assets/logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Agenda do dia — Ateliê" },
+      { title: "Agenda do dia — Spaço Mulher" },
       { name: "description", content: "Atendimentos do dia, valor previsto e lembretes por WhatsApp." },
-      { property: "og:title", content: "Agenda do dia — Ateliê" },
+      { property: "og:title", content: "Agenda do dia — Spaço Mulher" },
       { property: "og:description", content: "Atendimentos do dia, valor previsto e lembretes por WhatsApp." },
     ],
   }),
@@ -56,6 +57,15 @@ function Agenda() {
 
   return (
     <div>
+      <div className="mb-5 flex flex-col items-center text-center">
+        <img src={logoAsset.url} alt="Logo Spaço Mulher" className="h-24 w-24 rounded-full object-cover shadow-md" />
+        <p className="mt-2 font-display text-lg font-semibold uppercase tracking-[0.14em] text-primary">
+          Spaço<span className="font-light">Mulher</span>
+        </p>
+        <p className="mt-1 rounded-sm bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.24em] text-primary-foreground">
+          Estética corporal e facial
+        </p>
+      </div>
       <div className="mb-4 flex items-center justify-between gap-2">
         <button aria-label="Dia anterior" onClick={() => setDate(addDays(date, -1))} className="rounded-full p-2.5 hover:bg-muted">
           <ChevronLeft className="h-5 w-5" />
