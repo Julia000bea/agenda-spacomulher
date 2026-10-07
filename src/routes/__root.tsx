@@ -15,6 +15,7 @@ import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { setState, useStore } from "../lib/store";
+import logoAsset from "@/assets/logo.png.asset.json";
 
 function NotFoundComponent() {
   return (
@@ -120,12 +121,15 @@ function RootComponent() {
       <div className="min-h-screen pb-24 md:pb-8">
         <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
           <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-            <Link to="/" className="leading-none">
-              <span className="block font-display text-xl font-semibold uppercase tracking-[0.12em] text-primary">
-                Spaço<span className="font-light">Mulher</span>
-              </span>
-              <span className="mt-1 block w-fit rounded-sm bg-primary px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.22em] text-primary-foreground">
-                Estética corporal e facial
+            <Link to="/" className="flex items-center gap-2 leading-none">
+              <img src={logoAsset.url} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover sm:h-9 sm:w-9" />
+              <span>
+                <span className="block font-display text-lg font-semibold uppercase tracking-[0.1em] text-primary sm:text-xl sm:tracking-[0.12em]">
+                  Spaço<span className="font-light">Mulher</span>
+                </span>
+                <span className="mt-1 block w-fit rounded-sm bg-primary px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.16em] text-primary-foreground sm:text-[9px] sm:tracking-[0.22em]">
+                  Estética corporal e facial
+                </span>
               </span>
             </Link>
             <nav className="hidden gap-1 md:flex">
