@@ -60,3 +60,22 @@ export function waLink(phone: string, msg: string) {
 
 export const brl = (n: number) =>
   n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+/** Next day (1–3 days ahead of today) that has "agendado" appointments; returns that day's list or null. */
+export function reminderTargets(appts: Appointment[], today: string): Appointment[] | null {
+  for (let i = 1; i <= 3; i++) {
+    const day = addDays(today, i);
+    const list = appts
+      .filter((a) => a.date === day && a.status === "agendado")
+      .sort((a, b) => a.time.localeCompare(b.time));
+    if (list.length) return list;
+  }
+  return null;
+}
+
+export const pendingCount = (list: Appointment[]) => list.filter((a) => !a.lembrete_enviado_em).length;
+
+export const hhmm = (iso: string) => {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};

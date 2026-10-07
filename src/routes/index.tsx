@@ -8,6 +8,7 @@ import type { Appointment, Status } from "@/lib/types";
 import { AppointmentForm } from "@/components/app/AppointmentForm";
 import { Btn, NotesBadge, StatusChip } from "@/components/app/ui";
 import { ConfirmButton } from "@/components/app/ConfirmButton";
+import { ReminderBanner, markReminder } from "@/components/app/ReminderBanner";
 import { cn } from "@/lib/utils";
 import logoAsset from "@/assets/logo.png.asset.json";
 
@@ -84,7 +85,7 @@ function Agenda() {
         </div>
       )}
 
-      <div className="mb-6 grid grid-cols-2 gap-3">
+      <div className="mb-4 grid grid-cols-2 gap-3">
         <div className="rounded-2xl bg-secondary p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-secondary-foreground/70">Atendimentos</p>
           <p className="font-display text-3xl font-semibold text-secondary-foreground">{active.length}</p>
@@ -94,6 +95,8 @@ function Agenda() {
           <p className="font-display text-3xl font-semibold text-accent-foreground">{brl(total)}</p>
         </div>
       </div>
+
+      <ReminderBanner today={today} />
 
       {list.length === 0 ? (
         <div className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">
@@ -123,6 +126,9 @@ function Agenda() {
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-bold">{c?.name ?? "Cliente removida"}</p>
                       <StatusChip status={a.status} />
+                      {a.lembrete_enviado_em && a.status === "agendado" && (
+                        <span className="chip bg-success text-success-foreground">Lembrete enviado</span>
+                      )}
                     </div>
                     <p className="text-sm text-muted-foreground">
                       {v?.name} · {v?.duration} min · {brl(v?.price ?? 0)}
@@ -136,6 +142,7 @@ function Agenda() {
                       href={waLink(c.phone, msg)}
                       target="_blank"
                       rel="noreferrer"
+                      onClick={() => markReminder(a.id, new Date().toISOString())}
                       className="inline-flex items-center gap-1.5 rounded-full bg-whats px-3 py-2 text-sm font-semibold text-primary-foreground"
                     >
                       <MessageCircle className="h-4 w-4" /> Lembrete

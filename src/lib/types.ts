@@ -8,6 +8,7 @@ export type Appointment = {
   date: string;
   time: string;
   status: Status;
+  lembrete_enviado_em?: string | null;
 };
 export type State = {
   services: Service[];
