@@ -28,3 +28,24 @@ describe("reminder", () => {
     );
   });
 });
+
+import { reminderTargets, pendingCount } from "@/lib/schedule";
+describe("pending reminders", () => {
+  const base = { clientId: "c", serviceId: "s", time: "10:00" } as const;
+  it("looks up to 3 days ahead (saturday -> monday)", () => {
+    const l = reminderTargets([{ ...base, id: "x", date: "2026-10-12", status: "agendado" }], "2026-10-10");
+    expect(l?.length).toBe(1);
+  });
+  it("returns null beyond 3 days", () => {
+    expect(reminderTargets([{ ...base, id: "x", date: "2026-10-14", status: "agendado" }], "2026-10-10")).toBeNull();
+  });
+  it("ignores cancelled and counts only unsent", () => {
+    const l = reminderTargets([
+      { ...base, id: "a", date: "2026-10-11", status: "agendado" },
+      { ...base, id: "b", date: "2026-10-11", status: "agendado", lembrete_enviado_em: "2026-10-10T12:00:00Z" },
+      { ...base, id: "c", date: "2026-10-11", status: "cancelado" },
+    ], "2026-10-10")!;
+    expect(l.length).toBe(2);
+    expect(pendingCount(l)).toBe(1);
+  });
+});
