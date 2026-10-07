@@ -120,7 +120,7 @@ function RootComponent() {
       <div className="min-h-screen pb-24 md:pb-8">
         <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
           <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-            <Link to="/" className="font-display text-xl font-semibold text-primary">Ateliê</Link>
+            <Link to="/" className="font-display text-xl font-semibold text-primary">Spaço Mulher&nbsp;{"\n"}estética corporal e facial</Link>
             <nav className="hidden gap-1 md:flex">
               {nav.map((n) => (
                 <Link
