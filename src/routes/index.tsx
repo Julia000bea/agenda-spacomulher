@@ -58,11 +58,11 @@ function Agenda() {
   return (
     <div>
       <div className="mb-5 flex flex-col items-center text-center">
-        <img src={logoAsset.url} alt="Logo Spaço Mulher" className="h-24 w-24 rounded-full object-cover shadow-md" />
-        <p className="mt-2 font-display text-lg font-semibold uppercase tracking-[0.14em] text-primary">
+        <img src={logoAsset.url} alt="Logo Spaço Mulher" className="h-16 w-16 rounded-full object-cover shadow-md sm:h-20 sm:w-20 md:h-24 md:w-24" />
+        <p className="mt-2 font-display text-base font-semibold uppercase tracking-[0.14em] text-primary sm:text-lg">
           Spaço<span className="font-light">Mulher</span>
         </p>
-        <p className="mt-1 rounded-sm bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.24em] text-primary-foreground">
+        <p className="mt-1 rounded-sm bg-primary px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.18em] text-primary-foreground sm:px-2 sm:text-[10px] sm:tracking-[0.24em]">
           Estética corporal e facial
         </p>
       </div>
