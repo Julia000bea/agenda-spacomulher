@@ -111,6 +111,7 @@ async function persist(prev: State, next: State, current: number) {
   for (const step of steps) {
     if (current !== generation) return false;
     const { error } = await step();
+    if (current !== generation) return false;
     if (error) {
       toast.error(friendly(error.message));
       await loadData();
