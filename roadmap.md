@@ -5,3 +5,5 @@
 - [ ] Verify consent, export, full deletion, reminders and idle logout end-to-end — blocked: no auth account exists.
 - [x] Verify all 16 access policies, RLS and private-page redirects to login.
 - [x] Deliver security results and account setup instructions; full signed-in verification remains pending.
+- [x] Scaffold and brand all six managed authentication email templates in Portuguese.
+- [ ] Activate branded auth emails and verify real delivery — blocked: sender DNS verification and publication pending.
