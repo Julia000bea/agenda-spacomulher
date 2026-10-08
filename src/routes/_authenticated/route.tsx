@@ -29,8 +29,11 @@ const nav = [
 function AppShell() {
   const s = useStore();
   const navigate = useNavigate();
+  const { queryClient } = Route.useRouteContext();
 
   async function signOut(msg?: string) {
+    await queryClient.cancelQueries();
+    queryClient.clear();
     clearData();
     await supabase.auth.signOut();
     if (msg) toast.info(msg);
@@ -43,15 +46,25 @@ function AppShell() {
 
   useEffect(() => {
     let t: ReturnType<typeof setTimeout>;
+    let lastActivity = Date.now();
+    const check = () => {
+      if (Date.now() - lastActivity >= IDLE_MINUTES * 60_000) void signOut("Sessão encerrada por falta de uso. Entre de novo.");
+    };
     const reset = () => {
+      if (Date.now() - lastActivity >= IDLE_MINUTES * 60_000) { check(); return; }
+      lastActivity = Date.now();
       clearTimeout(t);
       t = setTimeout(() => void signOut("Sessão encerrada por falta de uso. Entre de novo."), IDLE_MINUTES * 60_000);
     };
     const events = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
     events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
     reset();
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
     return () => {
       clearTimeout(t);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
       events.forEach((e) => window.removeEventListener(e, reset));
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

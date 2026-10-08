@@ -9,6 +9,9 @@ import { Btn, StatusChip } from "@/components/app/ui";
 export const Route = createFileRoute("/_authenticated/clientes/$id")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
       { title: "Ficha da cliente — Spaço Mulher" },
       { name: "description", content: "Dados, observações e histórico de procedimentos da cliente." },
       { property: "og:title", content: "Ficha da cliente — Spaço Mulher" },
@@ -29,26 +32,28 @@ function Ficha() {
     .filter((a) => a.clientId === id)
     .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
 
-  function remove() {
-    setState((st) => ({
+  async function remove() {
+    const saved = await setState((st) => ({
       ...st,
       clients: st.clients.filter((x) => x.id !== id),
       appointments: st.appointments.filter((a) => a.clientId !== id),
     }));
+    if (!saved) return;
     toast.success("Cliente excluída");
     nav({ to: "/clientes" });
   }
 
   function exportData() {
+    if (!c) return;
     const data = {
       exportado_em: new Date().toISOString(),
       cliente: {
-        nome: c!.name,
-        whatsapp: c!.phone,
-        data_nascimento: c!.birth || null,
-        observacoes: c!.notes,
-        consentimento_lgpd: c!.consent,
-        consentimento_em: c!.consentAt,
+        nome: c.name,
+        whatsapp: c.phone,
+        data_nascimento: c.birth || null,
+        observacoes: c.notes,
+        consentimento_lgpd: c.consent,
+        consentimento_em: c.consentAt,
       },
       atendimentos: history.map((a) => ({
         data: a.date,
@@ -61,7 +66,7 @@ function Ficha() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `dados-${c!.name.toLowerCase().replace(/[^a-z0-9]+/gi, "-")}.json`;
+    link.download = `dados-${c.name.toLowerCase().replace(/[^a-z0-9]+/gi, "-")}.json`;
     link.click();
     URL.revokeObjectURL(url);
     toast.success("Arquivo com os dados baixado");

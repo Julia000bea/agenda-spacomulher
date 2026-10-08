@@ -13,7 +13,7 @@ import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { clearData, initTheme, useStore } from "../lib/store";
+import { clearData, useStore } from "../lib/store";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -105,7 +105,6 @@ function RootComponent() {
   const s = useStore();
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    initTheme();
     setMounted(true);
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
