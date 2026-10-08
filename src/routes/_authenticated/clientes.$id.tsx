@@ -6,12 +6,12 @@ import { ClientForm } from "@/components/app/ClientForm";
 import { ConfirmButton } from "@/components/app/ConfirmButton";
 import { StatusChip } from "@/components/app/ui";
 
-export const Route = createFileRoute("/clientes/$id")({
+export const Route = createFileRoute("/_authenticated/clientes/$id")({
   head: () => ({
     meta: [
-      { title: "Ficha da cliente — Ateliê" },
+      { title: "Ficha da cliente — Spaço Mulher" },
       { name: "description", content: "Dados, observações e histórico de procedimentos da cliente." },
-      { property: "og:title", content: "Ficha da cliente — Ateliê" },
+      { property: "og:title", content: "Ficha da cliente — Spaço Mulher" },
       { property: "og:description", content: "Dados, observações e histórico de procedimentos." },
     ],
   }),

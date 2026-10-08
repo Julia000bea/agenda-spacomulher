@@ -6,12 +6,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ClientForm } from "@/components/app/ClientForm";
 import { Btn, NotesBadge, PageTitle } from "@/components/app/ui";
 
-export const Route = createFileRoute("/clientes/")({
+export const Route = createFileRoute("/_authenticated/clientes/")({
   head: () => ({
     meta: [
-      { title: "Clientes — Ateliê" },
+      { title: "Clientes — Spaço Mulher" },
       { name: "description", content: "Cadastro de clientes com observações de alergias e histórico." },
-      { property: "og:title", content: "Clientes — Ateliê" },
+      { property: "og:title", content: "Clientes — Spaço Mulher" },
       { property: "og:description", content: "Cadastro de clientes com observações de alergias e histórico." },
     ],
   }),

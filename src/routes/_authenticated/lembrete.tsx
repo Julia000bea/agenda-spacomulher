@@ -6,12 +6,12 @@ import { fillTemplate } from "@/lib/schedule";
 import { Btn, ErrorMsg, PageTitle } from "@/components/app/ui";
 import { ConfirmButton } from "@/components/app/ConfirmButton";
 
-export const Route = createFileRoute("/lembrete")({
+export const Route = createFileRoute("/_authenticated/lembrete")({
   head: () => ({
     meta: [
-      { title: "Mensagem de lembrete — Ateliê" },
+      { title: "Mensagem de lembrete — Spaço Mulher" },
       { name: "description", content: "Edite o texto do lembrete enviado pelo WhatsApp." },
-      { property: "og:title", content: "Mensagem de lembrete — Ateliê" },
+      { property: "og:title", content: "Mensagem de lembrete — Spaço Mulher" },
       { property: "og:description", content: "Edite o texto do lembrete enviado pelo WhatsApp." },
     ],
   }),
