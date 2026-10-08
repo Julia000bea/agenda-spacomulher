@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Btn, ErrorMsg, Field } from "@/components/app/ui";
 import logoAsset from "@/assets/logo.png.asset.json";
+import { hasRecoveryIntent } from "@/lib/password-recovery";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({ meta: [
@@ -43,7 +44,7 @@ export function ResetPasswordPage() {
           if (active) setState(result.error ? "invalid" : "ready");
         } else {
           const result = await supabase.auth.getUser();
-          if (active) setState(!result.error && result.data.user && (recovered || hash.get("type") === "recovery") ? "ready" : "invalid");
+          if (active) setState(!result.error && result.data.user && (recovered || hasRecoveryIntent() || hash.get("type") === "recovery") ? "ready" : "invalid");
         }
       } catch {
         if (active) setState("invalid");
