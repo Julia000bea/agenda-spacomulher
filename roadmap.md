@@ -1,5 +1,6 @@
 # Real-use clinic system
-- [ ] Add email access recovery and a public new-password page; verify link request and invalid-link handling.
+- [x] Add email access recovery and a public new-password page; simulated request, invalid-link handling and recovery tests pass.
+- [ ] Verify actual recovery email delivery and new-password sign-in — blocked: owner account has not been created.
 - [x] Harden cloud saves, session cleanup and appointment rules; 10 tests pass.
 - [ ] Verify consent, export, full deletion, reminders and idle logout end-to-end — blocked: no auth account exists.
 - [x] Verify all 16 access policies, RLS and private-page redirects to login.
