@@ -14,7 +14,138 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      atendimentos: {
+        Row: {
+          cliente_id: string
+          created_at: string
+          data: string
+          horario: string
+          id: string
+          lembrete_enviado_em: string | null
+          servico_id: string
+          situacao: string
+          user_id: string
+        }
+        Insert: {
+          cliente_id: string
+          created_at?: string
+          data: string
+          horario: string
+          id?: string
+          lembrete_enviado_em?: string | null
+          servico_id: string
+          situacao?: string
+          user_id?: string
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string
+          data?: string
+          horario?: string
+          id?: string
+          lembrete_enviado_em?: string | null
+          servico_id?: string
+          situacao?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atendimentos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "atendimentos_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "servicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clientes: {
+        Row: {
+          consentimento_em: string
+          consentimento_lgpd: boolean
+          created_at: string
+          data_nascimento: string | null
+          id: string
+          nome: string
+          observacoes: string
+          user_id: string
+          whatsapp: string
+        }
+        Insert: {
+          consentimento_em?: string
+          consentimento_lgpd?: boolean
+          created_at?: string
+          data_nascimento?: string | null
+          id?: string
+          nome: string
+          observacoes?: string
+          user_id?: string
+          whatsapp: string
+        }
+        Update: {
+          consentimento_em?: string
+          consentimento_lgpd?: boolean
+          created_at?: string
+          data_nascimento?: string | null
+          id?: string
+          nome?: string
+          observacoes?: string
+          user_id?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
+      configuracoes: {
+        Row: {
+          mensagem_lembrete: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          mensagem_lembrete: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          mensagem_lembrete?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      servicos: {
+        Row: {
+          created_at: string
+          duracao_min: number
+          id: string
+          nome: string
+          preco: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          duracao_min: number
+          id?: string
+          nome: string
+          preco: number
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          duracao_min?: number
+          id?: string
+          nome?: string
+          preco?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
