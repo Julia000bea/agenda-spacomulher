@@ -15,3 +15,5 @@
 - Every app screen lives under `src/routes/_authenticated/` (gate + app shell + idle logout); only login and password recovery pages are public, with no public sign-up.
 - Password recovery uses Cloud Auth email links and a public reset page that validates recovery before updating the password; why: forgotten passwords must not require an existing signed-in session.
 - Overlapping appointments are blocked both in the app and by a database exclusion constraint with duration-maintenance triggers; service deletion is blocked by a RESTRICT foreign key.
+
+- Authentication emails use the managed SDK handler and six React Email templates with shared email-safe brand styles; why: signature checks stay managed and branding remains consistent.
