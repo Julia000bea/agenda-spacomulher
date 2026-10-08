@@ -9,128 +9,129 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as LembreteRouteImport } from './routes/lembrete'
-import { Route as ServicosRouteImport } from './routes/servicos'
-import { Route as ClientesIndexRouteImport } from './routes/clientes.index'
-import { Route as ClientesIdRouteImport } from './routes/clientes.$id'
+import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedLembreteRouteImport } from './routes/_authenticated/lembrete'
+import { Route as AuthenticatedServicosRouteImport } from './routes/_authenticated/servicos'
+import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated/clientes.index'
+import { Route as AuthenticatedClientesIdRouteImport } from './routes/_authenticated/clientes.$id'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
+const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
+  id: '/_authenticated/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LembreteRoute = LembreteRouteImport.update({
-  id: '/lembrete',
+const AuthenticatedLembreteRoute = AuthenticatedLembreteRouteImport.update({
+  id: '/_authenticated/lembrete',
   path: '/lembrete',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ServicosRoute = ServicosRouteImport.update({
-  id: '/servicos',
+const AuthenticatedServicosRoute = AuthenticatedServicosRouteImport.update({
+  id: '/_authenticated/servicos',
   path: '/servicos',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ClientesIndexRoute = ClientesIndexRouteImport.update({
-  id: '/clientes/',
-  path: '/clientes/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ClientesIdRoute = ClientesIdRouteImport.update({
-  id: '/clientes/$id',
+const AuthenticatedClientesIndexRoute =
+  AuthenticatedClientesIndexRouteImport.update({
+    id: '/_authenticated/clientes/',
+    path: '/clientes/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthenticatedClientesIdRoute = AuthenticatedClientesIdRouteImport.update({
+  id: '/_authenticated/clientes/$id',
   path: '/clientes/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/lembrete': typeof LembreteRoute
-  '/servicos': typeof ServicosRoute
-  '/clientes/$id': typeof ClientesIdRoute
-  '/clientes/': typeof ClientesIndexRoute
+  '/lembrete': typeof AuthenticatedLembreteRoute
+  '/servicos': typeof AuthenticatedServicosRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/clientes/': typeof AuthenticatedClientesIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/lembrete': typeof LembreteRoute
-  '/servicos': typeof ServicosRoute
-  '/clientes/$id': typeof ClientesIdRoute
-  '/clientes': typeof ClientesIndexRoute
+  '/lembrete': typeof AuthenticatedLembreteRoute
+  '/servicos': typeof AuthenticatedServicosRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/clientes': typeof AuthenticatedClientesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/lembrete': typeof LembreteRoute
-  '/servicos': typeof ServicosRoute
-  '/clientes/$id': typeof ClientesIdRoute
-  '/clientes/': typeof ClientesIndexRoute
+  '/_authenticated/lembrete': typeof AuthenticatedLembreteRoute
+  '/_authenticated/servicos': typeof AuthenticatedServicosRoute
+  '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/_authenticated/clientes/': typeof AuthenticatedClientesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/lembrete' | '/servicos' | '/clientes/$id' | '/clientes/'
+  fullPaths: '/lembrete' | '/servicos' | '/' | '/clientes/$id' | '/clientes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/lembrete' | '/servicos' | '/clientes/$id' | '/clientes'
+  to: '/lembrete' | '/servicos' | '/' | '/clientes/$id' | '/clientes'
   id:
     | '__root__'
-    | '/'
-    | '/lembrete'
-    | '/servicos'
-    | '/clientes/$id'
-    | '/clientes/'
+    | '/_authenticated/lembrete'
+    | '/_authenticated/servicos'
+    | '/_authenticated/'
+    | '/_authenticated/clientes/$id'
+    | '/_authenticated/clientes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  LembreteRoute: typeof LembreteRoute
-  ServicosRoute: typeof ServicosRoute
-  ClientesIdRoute: typeof ClientesIdRoute
-  ClientesIndexRoute: typeof ClientesIndexRoute
+  AuthenticatedLembreteRoute: typeof AuthenticatedLembreteRoute
+  AuthenticatedServicosRoute: typeof AuthenticatedServicosRoute
+  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedClientesIdRoute: typeof AuthenticatedClientesIdRoute
+  AuthenticatedClientesIndexRoute: typeof AuthenticatedClientesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_authenticated/': {
+      id: '/_authenticated/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lembrete': {
-      id: '/lembrete'
+    '/_authenticated/lembrete': {
+      id: '/_authenticated/lembrete'
       path: '/lembrete'
       fullPath: '/lembrete'
-      preLoaderRoute: typeof LembreteRouteImport
+      preLoaderRoute: typeof AuthenticatedLembreteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/servicos': {
-      id: '/servicos'
+    '/_authenticated/servicos': {
+      id: '/_authenticated/servicos'
       path: '/servicos'
       fullPath: '/servicos'
-      preLoaderRoute: typeof ServicosRouteImport
+      preLoaderRoute: typeof AuthenticatedServicosRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/clientes/': {
-      id: '/clientes/'
+    '/_authenticated/clientes/': {
+      id: '/_authenticated/clientes/'
       path: '/clientes'
       fullPath: '/clientes/'
-      preLoaderRoute: typeof ClientesIndexRouteImport
+      preLoaderRoute: typeof AuthenticatedClientesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/clientes/$id': {
-      id: '/clientes/$id'
+    '/_authenticated/clientes/$id': {
+      id: '/_authenticated/clientes/$id'
       path: '/clientes/$id'
       fullPath: '/clientes/$id'
-      preLoaderRoute: typeof ClientesIdRouteImport
+      preLoaderRoute: typeof AuthenticatedClientesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  LembreteRoute: LembreteRoute,
-  ServicosRoute: ServicosRoute,
-  ClientesIdRoute: ClientesIdRoute,
-  ClientesIndexRoute: ClientesIndexRoute,
+  AuthenticatedLembreteRoute: AuthenticatedLembreteRoute,
+  AuthenticatedServicosRoute: AuthenticatedServicosRoute,
+  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedClientesIdRoute: AuthenticatedClientesIdRoute,
+  AuthenticatedClientesIndexRoute: AuthenticatedClientesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

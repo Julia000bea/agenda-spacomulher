@@ -9,13 +9,12 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { CalendarHeart, Users, Sparkles, MessageCircleHeart, Moon, Sun } from "lucide-react";
 import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { setState, useStore } from "../lib/store";
-import logoAsset from "@/assets/logo.png.asset.json";
+import { clearData, initTheme, useStore } from "../lib/store";
+import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -100,78 +99,28 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-const nav = [
-  { to: "/", label: "Agenda", icon: CalendarHeart },
-  { to: "/clientes", label: "Clientes", icon: Users },
-  { to: "/servicos", label: "Serviços", icon: Sparkles },
-  { to: "/lembrete", label: "Lembrete", icon: MessageCircleHeart },
-] as const;
-
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
   const s = useStore();
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    initTheme();
+    setMounted(true);
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      if (event === "SIGNED_OUT") clearData();
+      router.invalidate();
+    });
+    return () => data.subscription.unsubscribe();
+  }, [router]);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", s.theme === "dark");
   }, [s.theme]);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="min-h-screen pb-24 md:pb-8">
-        <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
-          <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-            <Link to="/" className="flex items-center gap-2 leading-none">
-              <img src={logoAsset.url} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover sm:h-9 sm:w-9" />
-              <span>
-                <span className="block font-display text-lg font-semibold uppercase tracking-[0.1em] text-primary sm:text-xl sm:tracking-[0.12em]">
-                  Spaço<span className="font-light">Mulher</span>
-                </span>
-                <span className="mt-1 block w-fit rounded-sm bg-primary px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.16em] text-primary-foreground sm:text-[9px] sm:tracking-[0.22em]">
-                  Estética corporal e facial
-                </span>
-              </span>
-            </Link>
-            <nav className="hidden gap-1 md:flex">
-              {nav.map((n) => (
-                <Link
-                  key={n.to}
-                  to={n.to}
-                  activeOptions={{ exact: n.to === "/" }}
-                  className="rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:bg-muted"
-                  activeProps={{ className: "bg-secondary text-secondary-foreground" }}
-                >
-                  {n.label}
-                </Link>
-              ))}
-            </nav>
-            <button
-              aria-label="Alternar modo claro/escuro"
-              onClick={() => setState((st) => ({ ...st, theme: st.theme === "dark" ? "light" : "dark" }))}
-              className="rounded-full p-2 text-muted-foreground hover:bg-muted"
-            >
-              {s.theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </button>
-          </div>
-        </header>
-        <main className="mx-auto max-w-3xl px-4 py-5">{mounted ? <Outlet /> : null}</main>
-        <nav className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-          <div className="grid grid-cols-4">
-            {nav.map((n) => (
-              <Link
-                key={n.to}
-                to={n.to}
-                activeOptions={{ exact: n.to === "/" }}
-                className="flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-muted-foreground"
-                activeProps={{ className: "text-primary" }}
-              >
-                <n.icon className="h-5 w-5" />
-                {n.label}
-              </Link>
-            ))}
-          </div>
-        </nav>
-      </div>
+      {mounted ? <Outlet /> : null}
       <Toaster position="top-center" richColors theme={s.theme} />
     </QueryClientProvider>
   );
