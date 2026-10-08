@@ -12,6 +12,9 @@ import { ConfirmButton } from "@/components/app/ConfirmButton";
 export const Route = createFileRoute("/_authenticated/servicos")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
       { title: "Serviços — Spaço Mulher" },
       { name: "description", content: "Catálogo de serviços com duração e preço." },
       { property: "og:title", content: "Serviços — Spaço Mulher" },
@@ -25,10 +28,11 @@ function Servicos() {
   const s = useStore();
   const [editing, setEditing] = useState<Service | "new" | null>(null);
 
-  function remove(v: Service): void {
+  async function remove(v: Service) {
     const used = s.appointments.filter((a) => a.serviceId === v.id).length;
     if (used) { toast.error(`“${v.name}” está em ${used} agendamento(s) e não pode ser excluído.`); return; }
-    setState((st) => ({ ...st, services: st.services.filter((x) => x.id !== v.id) }));
+    const saved = await setState((st) => ({ ...st, services: st.services.filter((x) => x.id !== v.id) }));
+    if (!saved) return;
     toast.success("Serviço excluído");
   }
 
@@ -78,7 +82,7 @@ function ServiceForm({ service, onDone }: { service?: Service | undefined; onDon
   const [price, setPrice] = useState(String(service?.price ?? ""));
   const [error, setError] = useState("");
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     const d = Number(duration);
     const p = Number(price.replace(",", "."));
@@ -86,10 +90,11 @@ function ServiceForm({ service, onDone }: { service?: Service | undefined; onDon
     if (!Number.isInteger(d) || d < 5 || d > 600) return setError("Duração deve ser entre 5 e 600 minutos.");
     if (!Number.isFinite(p) || p < 0 || price === "") return setError("Informe um preço válido.");
     const data = { id: service?.id ?? uid(), name: name.trim(), duration: d, price: p };
-    setState((st) => ({
+    const saved = await setState((st) => ({
       ...st,
       services: service ? st.services.map((x) => (x.id === data.id ? data : x)) : [...st.services, data],
     }));
+    if (!saved) return;
     toast.success("Serviço salvo");
     onDone();
   }

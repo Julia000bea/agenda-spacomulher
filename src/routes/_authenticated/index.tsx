@@ -15,6 +15,9 @@ import logoAsset from "@/assets/logo.png.asset.json";
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
       { title: "Agenda do dia — Spaço Mulher" },
       { name: "description", content: "Atendimentos do dia, valor previsto e lembretes por WhatsApp." },
       { property: "og:title", content: "Agenda do dia — Spaço Mulher" },
@@ -41,7 +44,7 @@ function Agenda() {
   const [y = 0, m = 1, d = 1] = date.split("-").map(Number);
   const pretty = new Date(y, m - 1, d).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 
-  function setStatus(a: Appointment, status: Status): void {
+  async function setStatus(a: Appointment, status: Status) {
     if (status === "agendado" && a.status === "cancelado") {
       const c = findConflict(s.appointments, s.services, { ...a });
       if (c) {
@@ -50,7 +53,8 @@ function Agenda() {
         return;
       }
     }
-    setState((st) => ({ ...st, appointments: st.appointments.map((x) => (x.id === a.id ? { ...x, status } : x)) }));
+    const saved = await setState((st) => ({ ...st, appointments: st.appointments.map((x) => (x.id === a.id ? { ...x, status } : x)) }));
+    if (!saved) return;
     toast.success({ concluido: "Marcado como concluído", cancelado: "Atendimento cancelado", agendado: "Atendimento reativado" }[status]);
   }
 

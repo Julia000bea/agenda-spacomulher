@@ -14,7 +14,7 @@ export function ClientForm({ client, onDone }: { client?: Client; onDone: (id: s
     setV({ ...v, [k]: e.target.value });
   };
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (v.name.trim().length < 2) return setError("Informe o nome da cliente.");
     const digits = v.phone.replace(/\D/g, "");
@@ -22,10 +22,11 @@ export function ClientForm({ client, onDone }: { client?: Client; onDone: (id: s
     if (!v.consent) return setError("Marque o consentimento da cliente para salvar a ficha.");
     const id = client?.id ?? uid();
     const data = { ...v, name: v.name.trim(), id };
-    setState((s) => ({
+    const saved = await setState((s) => ({
       ...s,
       clients: client ? s.clients.map((c) => (c.id === id ? data : c)) : [...s.clients, data],
     }));
+    if (!saved) return;
     toast.success(client ? "Dados atualizados" : "Cliente cadastrada");
     onDone(id);
   }

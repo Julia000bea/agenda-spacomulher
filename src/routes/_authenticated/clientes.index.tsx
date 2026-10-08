@@ -9,6 +9,9 @@ import { Btn, NotesBadge, PageTitle } from "@/components/app/ui";
 export const Route = createFileRoute("/_authenticated/clientes/")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
       { title: "Clientes — Spaço Mulher" },
       { name: "description", content: "Cadastro de clientes com observações de alergias e histórico." },
       { property: "og:title", content: "Clientes — Spaço Mulher" },

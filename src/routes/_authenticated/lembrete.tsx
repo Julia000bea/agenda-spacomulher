@@ -8,6 +8,9 @@ import { Btn, ErrorMsg, PageTitle } from "@/components/app/ui";
 export const Route = createFileRoute("/_authenticated/lembrete")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
       { title: "Mensagem de lembrete — Spaço Mulher" },
       { name: "description", content: "Edite o texto do lembrete enviado pelo WhatsApp." },
       { property: "og:title", content: "Mensagem de lembrete — Spaço Mulher" },
@@ -36,9 +39,10 @@ function Lembrete() {
     });
   }
 
-  function save() {
+  async function save() {
     if (!text.trim()) return setError("A mensagem não pode ficar vazia.");
-    setState((st) => ({ ...st, template: text }));
+    const saved = await setState((st) => ({ ...st, template: text }));
+    if (!saved) return;
     toast.success("Mensagem salva");
   }
 

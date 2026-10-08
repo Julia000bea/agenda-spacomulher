@@ -6,7 +6,8 @@ import type { Appointment, Client, Service, State } from "./types";
 export const DEFAULT_TEMPLATE =
   "Oi, {nome}! 🌸 Passando para lembrar do seu horário de {servico} {dia} às {hora}. Posso confirmar?";
 
-const THEME_KEY = "spaco-theme";
+let generation = 0;
+let queue: Promise<unknown> = Promise.resolve();
 
 const empty = (): State => ({
   services: [],
@@ -47,12 +48,14 @@ const fromAppt = (a: Appointment) => ({
 
 /** Loads all of the signed-in user's data. RLS limits every query to her own rows. */
 export async function loadData() {
+  const current = generation;
   const [c, s, a, cfg] = await Promise.all([
     supabase.from("clientes").select("*"),
     supabase.from("servicos").select("*").order("created_at"),
     supabase.from("atendimentos").select("*"),
-    supabase.from("configuracoes").select("mensagem_lembrete").maybeSingle(),
+    supabase.from("configuracoes").select("mensagem_lembrete, tema").maybeSingle(),
   ]);
+  if (current !== generation) return;
   const err = c.error ?? s.error ?? a.error ?? cfg.error;
   if (err) {
     toast.error("Não foi possível carregar os dados. Verifique a internet e tente de novo.");
@@ -64,22 +67,16 @@ export async function loadData() {
     services: (s.data as ServicoRow[]).map(toService),
     appointments: (a.data as AtendRow[]).map(toAppt),
     template: cfg.data?.mensagem_lembrete ?? DEFAULT_TEMPLATE,
+    theme: cfg.data?.tema === "dark" ? "dark" : "light",
     loaded: true,
   };
   emit();
 }
 
 export function clearData() {
+  generation++;
   state = { ...empty(), theme: state.theme };
   emit();
-}
-
-export function initTheme() {
-  const t = localStorage.getItem(THEME_KEY);
-  if (t === "dark" || t === "light") {
-    state = { ...state, theme: t };
-    emit();
-  }
 }
 
 function diff<T extends { id: string }>(prev: T[], next: T[]) {
@@ -91,41 +88,58 @@ function diff<T extends { id: string }>(prev: T[], next: T[]) {
 }
 
 function friendly(msg: string) {
-  if (msg.includes("conflito")) return "Esse horário bate com outro atendimento. Escolha outro horário.";
+  if (msg.includes("conflito") || msg.includes("exclusion constraint")) return "Esse horário bate com outro atendimento. Escolha outro horário.";
   if (msg.includes("foreign key") || msg.includes("violates")) return "Não foi possível salvar: este item está ligado a outros registros.";
   return "Não foi possível salvar. Verifique a internet e tente de novo.";
 }
 
-async function persist(prev: State, next: State) {
+async function persist(prev: State, next: State, current: number) {
   const c = diff(prev.clients, next.clients);
   const s = diff(prev.services, next.services);
   const a = diff(prev.appointments, next.appointments);
   const steps: (() => PromiseLike<{ error: { message: string } | null }>)[] = [];
-  if (a.deletes.length) steps.push(() => supabase.from("atendimentos").delete().in("id", a.deletes));
+  const clientDeletes = new Set(c.deletes);
+  const appointmentDeletes = a.deletes.filter(id => !prev.appointments.some(x => x.id === id && clientDeletes.has(x.clientId)));
+  if (appointmentDeletes.length) steps.push(() => supabase.from("atendimentos").delete().in("id", appointmentDeletes));
   if (c.upserts.length) steps.push(() => supabase.from("clientes").upsert(c.upserts.map(fromClient)));
   if (s.upserts.length) steps.push(() => supabase.from("servicos").upsert(s.upserts.map(fromService)));
   if (a.upserts.length) steps.push(() => supabase.from("atendimentos").upsert(a.upserts.map(fromAppt)));
   if (c.deletes.length) steps.push(() => supabase.from("clientes").delete().in("id", c.deletes));
   if (s.deletes.length) steps.push(() => supabase.from("servicos").delete().in("id", s.deletes));
-  if (prev.template !== next.template)
-    steps.push(() => supabase.from("configuracoes").upsert({ mensagem_lembrete: next.template }, { onConflict: "user_id" }));
+  if (prev.template !== next.template || prev.theme !== next.theme)
+    steps.push(() => supabase.from("configuracoes").upsert({ mensagem_lembrete: next.template, tema: next.theme }, { onConflict: "user_id" }));
   for (const step of steps) {
+    if (current !== generation) return false;
     const { error } = await step();
+    if (current !== generation) return false;
     if (error) {
       toast.error(friendly(error.message));
       await loadData();
-      return;
+      return false;
     }
   }
+  return true;
 }
 
-/** Updates the screen immediately, then saves the changes to the cloud. */
-export function setState(fn: (s: State) => State) {
-  const prev = state;
-  state = fn(prev);
-  if (prev.theme !== state.theme) localStorage.setItem(THEME_KEY, state.theme);
-  emit();
-  void persist(prev, state);
+/** Serializes cloud writes and confirms them before updating the screen. */
+export function setState(fn: (s: State) => State): Promise<boolean> {
+  const current = generation;
+  const task = queue.then(async () => {
+    if (current !== generation || !state.loaded) return false;
+    const prev = state;
+    const next = fn(prev);
+    try {
+      if (!await persist(prev, next, current) || current !== generation) return false;
+      state = next;
+      emit();
+      return true;
+    } catch {
+      if (current === generation) toast.error("Não foi possível salvar. Tente novamente.");
+      return false;
+    }
+  });
+  queue = task;
+  return task;
 }
 
 const serverState = empty();

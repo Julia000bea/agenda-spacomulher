@@ -7,6 +7,9 @@ import logoAsset from "@/assets/logo.png.asset.json";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
       { title: "Entrar — Spaço Mulher" },
       { name: "description", content: "Acesso restrito ao sistema de gestão da Spaço Mulher." },
       { property: "og:title", content: "Entrar — Spaço Mulher" },

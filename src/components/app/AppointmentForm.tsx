@@ -27,7 +27,7 @@ export function AppointmentForm({
 
   const client = s.clients.find((c) => c.id === clientId);
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!clientId) return setError("Escolha a cliente.");
     if (!serviceId) return setError("Escolha o serviço.");
@@ -39,12 +39,13 @@ export function AppointmentForm({
       const end = fromMin(toMin(conflict.time) + (sv?.duration ?? 0));
       return setError(`Esse horário bate com ${c} (${conflict.time}–${end}). Escolha outro horário.`);
     }
-    setState((st) => ({
+    const saved = await setState((st) => ({
       ...st,
       appointments: editing
-        ? st.appointments.map((a) => (a.id === editing.id ? { ...a, clientId, serviceId, date, time, lembrete_enviado_em: a.date === date && a.time === time ? (a.lembrete_enviado_em ?? null) : null } : a))
+        ? st.appointments.map((a) => (a.id === editing.id ? { ...a, clientId, serviceId, date, time, lembrete_enviado_em: a.date === date && a.time === time && a.serviceId === serviceId && a.clientId === clientId ? (a.lembrete_enviado_em ?? null) : null } : a))
         : [...st.appointments, { id: uid(), clientId, serviceId, date, time, status: "agendado" }],
     }));
+    if (!saved) return;
     toast.success(editing ? "Atendimento remarcado" : "Atendimento marcado");
     onOpenChange(false);
   }
