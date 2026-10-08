@@ -9,12 +9,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Btn, ErrorMsg, Field, PageTitle } from "@/components/app/ui";
 import { ConfirmButton } from "@/components/app/ConfirmButton";
 
-export const Route = createFileRoute("/servicos")({
+export const Route = createFileRoute("/_authenticated/servicos")({
   head: () => ({
     meta: [
-      { title: "Serviços — Ateliê" },
+      { title: "Serviços — Spaço Mulher" },
       { name: "description", content: "Catálogo de serviços com duração e preço." },
-      { property: "og:title", content: "Serviços — Ateliê" },
+      { property: "og:title", content: "Serviços — Spaço Mulher" },
       { property: "og:description", content: "Catálogo de serviços com duração e preço." },
     ],
   }),

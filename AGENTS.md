@@ -8,3 +8,9 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture rules
+- All app data lives in Lovable Cloud tables (clientes, servicos, atendimentos, configuracoes) with RLS `user_id = auth.uid()`; why: health data, single owner.
+- `src/lib/store.ts` keeps an in-memory copy and `setState` diffs old/new state to upsert/delete rows; why: screens stay synchronous and unchanged.
+- Every app screen lives under `src/routes/_authenticated/` (gate + app shell + idle logout); `/auth` is the only public page and there is no public sign-up.
+- Overlapping appointments are blocked both in the app and by a database trigger; service deletion is blocked by a RESTRICT foreign key.

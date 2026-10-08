@@ -12,7 +12,7 @@ import { ReminderBanner, markReminder } from "@/components/app/ReminderBanner";
 import { cn } from "@/lib/utils";
 import logoAsset from "@/assets/logo.png.asset.json";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
     meta: [
       { title: "Agenda do dia — Spaço Mulher" },
