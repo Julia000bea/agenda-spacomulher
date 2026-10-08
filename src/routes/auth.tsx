@@ -26,6 +26,8 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+  const [sent, setSent] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -50,6 +52,28 @@ function AuthPage() {
     navigate({ to: "/", replace: true });
   }
 
+  async function recover(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setError("");
+    if (!email.trim()) return setError("Informe o e-mail da conta.");
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) {
+        setError(error.status === 429 ? "Aguarde alguns minutos antes de tentar novamente." : "Não foi possível solicitar o link. Tente novamente.");
+      } else {
+        setSent(true);
+      }
+    } catch {
+      setError("Não foi possível solicitar o link. Verifique a conexão e tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm">
@@ -62,16 +86,21 @@ function AuthPage() {
             Estética corporal e facial
           </p>
         </div>
-        <form onSubmit={submit} className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm">
-          <h1 className="text-2xl font-semibold">Entrar</h1>
+        <form onSubmit={recovering ? recover : submit} className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm">
+          <h1 className="text-2xl font-semibold">{recovering ? "Recuperar acesso" : "Entrar"}</h1>
+          {sent ? <p role="status" className="text-sm text-muted-foreground">Se houver uma conta com esse e-mail, você receberá um link para definir uma nova senha. Confira também o spam.</p> : <>
           <Field label="E-mail">
-            <input type="email" autoComplete="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input type="email" required autoComplete="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
-          <Field label="Senha">
+          {!recovering && <Field label="Senha">
             <input type="password" autoComplete="current-password" className="field" value={password} onChange={(e) => setPassword(e.target.value)} />
-          </Field>
+          </Field>}
           <ErrorMsg>{error}</ErrorMsg>
-          <Btn type="submit" disabled={busy} className="w-full py-3">{busy ? "Entrando…" : "Entrar"}</Btn>
+          <Btn type="submit" disabled={busy} className="w-full py-3">{recovering ? (busy ? "Solicitando…" : "Enviar link por e-mail") : (busy ? "Entrando…" : "Entrar")}</Btn>
+          </>}
+          <Btn type="button" variant="ghost" disabled={busy} className="w-full" onClick={() => { setRecovering(!recovering); setSent(false); setError(""); setPassword(""); }}>
+            {recovering ? "Voltar para entrar" : "Esqueci minha senha"}
+          </Btn>
         </form>
       </div>
     </div>

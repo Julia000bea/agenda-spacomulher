@@ -12,5 +12,6 @@
 ## Architecture rules
 - All app data lives in Lovable Cloud tables (clientes, servicos, atendimentos, configuracoes) with RLS `user_id = auth.uid()`; why: health data, single owner.
 - `src/lib/store.ts` keeps an in-memory copy and serializes awaited cloud writes; why: success only follows persistence and stale sessions cannot restore private data.
-- Every app screen lives under `src/routes/_authenticated/` (gate + app shell + idle logout); `/auth` is the only public page and there is no public sign-up.
+- Every app screen lives under `src/routes/_authenticated/` (gate + app shell + idle logout); only login and password recovery pages are public, with no public sign-up.
+- Password recovery uses Cloud Auth email links and a public reset page that validates recovery before updating the password; why: forgotten passwords must not require an existing signed-in session.
 - Overlapping appointments are blocked both in the app and by a database exclusion constraint with duration-maintenance triggers; service deletion is blocked by a RESTRICT foreign key.

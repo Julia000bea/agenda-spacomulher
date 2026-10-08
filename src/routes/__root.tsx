@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { clearData, useStore } from "../lib/store";
 import { supabase } from "@/integrations/supabase/client";
+import { recordRecoveryEvent } from "@/lib/password-recovery";
 
 function NotFoundComponent() {
   return (
@@ -107,6 +108,7 @@ function RootComponent() {
   useEffect(() => {
     setMounted(true);
     const { data } = supabase.auth.onAuthStateChange((event) => {
+      recordRecoveryEvent(event);
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       if (event === "SIGNED_OUT") clearData();
       router.invalidate();
