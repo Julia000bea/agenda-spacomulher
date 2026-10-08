@@ -22,6 +22,7 @@ export type Database = {
           horario: string
           id: string
           lembrete_enviado_em: string | null
+          periodo: unknown
           servico_id: string
           situacao: string
           user_id: string
@@ -33,6 +34,7 @@ export type Database = {
           horario: string
           id?: string
           lembrete_enviado_em?: string | null
+          periodo?: unknown
           servico_id: string
           situacao?: string
           user_id?: string
@@ -44,6 +46,7 @@ export type Database = {
           horario?: string
           id?: string
           lembrete_enviado_em?: string | null
+          periodo?: unknown
           servico_id?: string
           situacao?: string
           user_id?: string
@@ -104,16 +107,19 @@ export type Database = {
       configuracoes: {
         Row: {
           mensagem_lembrete: string
+          tema: string
           updated_at: string
           user_id: string
         }
         Insert: {
           mensagem_lembrete: string
+          tema?: string
           updated_at?: string
           user_id?: string
         }
         Update: {
           mensagem_lembrete?: string
+          tema?: string
           updated_at?: string
           user_id?: string
         }
