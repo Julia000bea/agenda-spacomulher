@@ -1,10 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft, Download, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { setState, useStore } from "@/lib/store";
 import { ClientForm } from "@/components/app/ClientForm";
 import { ConfirmButton } from "@/components/app/ConfirmButton";
-import { StatusChip } from "@/components/app/ui";
+import { Btn, StatusChip } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/clientes/$id")({
   head: () => ({
@@ -39,6 +39,34 @@ function Ficha() {
     nav({ to: "/clientes" });
   }
 
+  function exportData() {
+    const data = {
+      exportado_em: new Date().toISOString(),
+      cliente: {
+        nome: c!.name,
+        whatsapp: c!.phone,
+        data_nascimento: c!.birth || null,
+        observacoes: c!.notes,
+        consentimento_lgpd: c!.consent,
+        consentimento_em: c!.consentAt,
+      },
+      atendimentos: history.map((a) => ({
+        data: a.date,
+        horario: a.time,
+        servico: s.services.find((v) => v.id === a.serviceId)?.name ?? "",
+        situacao: a.status,
+        lembrete_enviado_em: a.lembrete_enviado_em ?? null,
+      })),
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `dados-${c!.name.toLowerCase().replace(/[^a-z0-9]+/gi, "-")}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success("Arquivo com os dados baixado");
+  }
+
   return (
     <div className="space-y-6">
       <Link to="/clientes" className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground">
@@ -69,9 +97,14 @@ function Ficha() {
           </ul>
         )}
       </section>
+      <div className="flex flex-wrap gap-2">
+      <Btn variant="soft" className="px-3 py-2" onClick={exportData}>
+        <Download className="h-4 w-4" /> Exportar dados
+      </Btn>
       <ConfirmButton onConfirm={remove} confirmLabel="Excluir cliente e histórico?">
         <Trash2 className="h-4 w-4" /> Excluir cliente
       </ConfirmButton>
+      </div>
     </div>
   );
 }

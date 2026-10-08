@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { DEFAULT_TEMPLATE, resetData, setState, useStore } from "@/lib/store";
+import { DEFAULT_TEMPLATE, setState, useStore } from "@/lib/store";
 import { fillTemplate } from "@/lib/schedule";
 import { Btn, ErrorMsg, PageTitle } from "@/components/app/ui";
-import { ConfirmButton } from "@/components/app/ConfirmButton";
 
 export const Route = createFileRoute("/_authenticated/lembrete")({
   head: () => ({
@@ -67,12 +66,6 @@ function Lembrete() {
       <div className="flex flex-wrap gap-2">
         <Btn onClick={save}>Salvar mensagem</Btn>
         <Btn variant="ghost" onClick={() => setText(DEFAULT_TEMPLATE)}>Restaurar padrão</Btn>
-      </div>
-      <div className="border-t pt-5">
-        <p className="mb-2 text-sm text-muted-foreground">Protótipo: os dados ficam salvos só neste aparelho.</p>
-        <ConfirmButton onConfirm={() => { resetData(); setText(DEFAULT_TEMPLATE); toast.success("Dados de exemplo restaurados"); }} confirmLabel="Apagar tudo e restaurar?">
-          Restaurar dados de exemplo
-        </ConfirmButton>
       </div>
     </div>
   );
