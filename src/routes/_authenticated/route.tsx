@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { CalendarHeart, Users, Sparkles, MessageCircleHeart, Moon, Sun, LogOut } from "lucide-react";
+import { CalendarHeart, Users, Sparkles, MessageCircleHeart, ChartNoAxesCombined, Moon, Sun, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { clearData, loadData, setState, useStore } from "@/lib/store";
@@ -24,6 +24,7 @@ const nav = [
   { to: "/clientes", label: "Clientes", icon: Users },
   { to: "/servicos", label: "Serviços", icon: Sparkles },
   { to: "/lembrete", label: "Lembrete", icon: MessageCircleHeart },
+  { to: "/resumo", label: "Resumo", icon: ChartNoAxesCombined },
 ] as const;
 
 function AppShell() {
@@ -91,7 +92,7 @@ function AppShell() {
                 key={n.to}
                 to={n.to}
                 activeOptions={{ exact: n.to === "/" }}
-                className="rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:bg-muted"
+                className="rounded-full px-2 py-1.5 text-sm font-semibold text-muted-foreground hover:bg-muted"
                 activeProps={{ className: "bg-secondary text-secondary-foreground" }}
               >
                 {n.label}
@@ -116,7 +117,7 @@ function AppShell() {
         {s.loaded ? <Outlet /> : <p className="py-16 text-center text-muted-foreground">Carregando…</p>}
       </main>
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           {nav.map((n) => (
             <Link
               key={n.to}

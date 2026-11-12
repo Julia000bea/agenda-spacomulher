@@ -17,3 +17,4 @@
 - Overlapping appointments are blocked both in the app and by a database exclusion constraint with duration-maintenance triggers; service deletion is blocked by a RESTRICT foreign key.
 
 - Authentication emails use the managed SDK handler and six React Email templates with shared email-safe brand styles; why: signature checks stay managed and branding remains consistent.
+- Clinic summaries derive read-only monthly aggregates from the owner-scoped store through a pure calculation module; why: reuse existing access control without duplicating data or introducing payment records.
