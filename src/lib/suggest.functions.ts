@@ -19,23 +19,21 @@ export const suggestTimes = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<{ suggestions: Suggestion[] } | { error: string }> => {
     if (data.free.length === 0) return { suggestions: [] };
-    const apiKey = process.env["LOVABLE_API_KEY"];
-    if (!apiKey) return { error: "Serviço de sugestões não configurado." };
+    // Opcional: sem OPENAI_API_KEY a agenda funciona normalmente, só sem as sugestões.
+    const apiKey = process.env["OPENAI_API_KEY"];
+    if (!apiKey) return { error: "Sugestões automáticas não estão ativadas." };
+    const model = process.env["OPENAI_MODEL"] || "gpt-5-mini";
     const { createOpenAI } = await import("@ai-sdk/openai");
     const { streamText } = await import("ai");
-    const provider = createOpenAI({
-      baseURL: "https://ai.gateway.lovable.dev/v1",
-      apiKey,
-      headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
-    });
+    const provider = createOpenAI({ apiKey });
     try {
       const result = streamText({
-        model: provider.responses("openai/gpt-6-astra"),
+        model: provider.responses(model),
         maxRetries: 0,
         instructions:
           "Você ajuda uma esteticista que trabalha sozinha a escolher horários. Escolha até 3 horários da lista de horários livres (use exatamente os valores da lista). Prefira horários colados a atendimentos existentes (sem buracos ociosos), evite fragmentar o dia e, se o dia estiver vazio, prefira manhã. Responda SOMENTE com JSON: {\"suggestions\":[{\"time\":\"HH:MM\",\"reason\":\"frase curta em português\"}]}",
         messages: [{ role: "user", content: JSON.stringify(data) }],
-        providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: "low" } },
+        providerOptions: { openai: { store: false, reasoningEffort: "low" } },
       });
       const text = await result.text;
       const match = text.match(/\{[\s\S]*\}/);
@@ -51,7 +49,7 @@ export const suggestTimes = createServerFn({ method: "POST" })
       const status = (e as { statusCode?: number }).statusCode;
       console.error("suggestTimes", status, e);
       if (status === 429) return { error: "Muitas solicitações agora. Aguarde um pouco e tente de novo." };
-      if (status === 402) return { error: "Os créditos de IA acabaram. Adicione créditos para continuar usando as sugestões." };
+      if (status === 402) return { error: "Os créditos da OpenAI acabaram. Adicione créditos na conta da OpenAI para continuar usando as sugestões." };
       return { error: "Não foi possível gerar sugestões agora. Tente de novo." };
     }
   });

@@ -47,4 +47,21 @@ describe("password recovery", () => {
     await waitFor(() => expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" }));
     expect(hasRecoveryIntent()).toBe(false);
   });
+
+  it("accepts the token_hash link used in the recovery e-mail", async () => {
+    window.history.replaceState(null, "", "/reset-password?token_hash=abc123&type=recovery");
+    auth.verifyOtp.mockResolvedValue({ data: { user: { id: "owner" } }, error: null });
+    render(<ResetPasswordPage />);
+    expect(await screen.findByLabelText("Nova senha")).toBeTruthy();
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: "abc123", type: "recovery" });
+    expect(window.location.search).toBe("");
+  });
+
+  it("rejects an expired token_hash link", async () => {
+    window.history.replaceState(null, "", "/reset-password?token_hash=old&type=recovery");
+    auth.verifyOtp.mockResolvedValue({ data: {}, error: { message: "expired" } });
+    render(<ResetPasswordPage />);
+    await screen.findByRole("alert");
+    expect(screen.queryByLabelText("Nova senha")).toBeNull();
+  });
 });

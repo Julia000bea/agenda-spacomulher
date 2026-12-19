@@ -1,4 +1,4 @@
-// Recovery intent only; Cloud Auth still validates the session and password change.
+// Recovery intent only; Supabase Auth still validates the session and password change.
 let recoveryPending = false;
 
 export function recordRecoveryEvent(event: string) {

@@ -89,6 +89,7 @@ function diff<T extends { id: string }>(prev: T[], next: T[]) {
 
 function friendly(msg: string) {
   if (msg.includes("conflito") || msg.includes("exclusion constraint")) return "Esse horário bate com outro atendimento. Escolha outro horário.";
+  if (msg.includes("Consentimento")) return "Marque o consentimento da cliente para salvar a ficha.";
   if (msg.includes("foreign key") || msg.includes("violates")) return "Não foi possível salvar: este item está ligado a outros registros.";
   return "Não foi possível salvar. Verifique a internet e tente de novo.";
 }
