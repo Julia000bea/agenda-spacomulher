@@ -32,8 +32,8 @@ Todos estes passos ficam em **Authentication**:
 1. **Sign In / Providers**: desligue **Allow new users to sign up**. Só a dona da clínica pode entrar, e não existe cadastro público.
 2. **Users → Add user → Create new user**: coloque o e-mail e a senha da dona e marque **Auto Confirm User**.
 3. **URL Configuration** (preencha depois do passo 5, quando tiver o endereço do site):
-   - **Site URL**: `https://agenda-spaco-mulher.SEU-SUBDOMINIO.workers.dev` (sem barra no final). **Esse campo é essencial**: o link do e-mail de "Esqueci minha senha" é montado a partir dele.
-   - **Redirect URLs**: adicione `https://agenda-spaco-mulher.SEU-SUBDOMINIO.workers.dev/reset-password` e `http://localhost:3000/**`
+   - **Site URL**: `https://agenda-spacomulher.julia-h.workers.dev` (sem barra no final). **Esse campo é essencial**: o link do e-mail de "Esqueci minha senha" é montado a partir dele.
+   - **Redirect URLs**: adicione `https://agenda-spacomulher.julia-h.workers.dev/reset-password` e `http://localhost:3000/**`
 4. **Emails → Templates**: para cada modelo, cole o HTML da pasta `supabase/templates/` e defina o assunto:
 
    | Modelo no Supabase | Arquivo | Assunto |
@@ -66,9 +66,9 @@ Com isso, o GitHub faz uma chamada diária ao banco para o Supabase grátis não
 1. Crie uma conta em https://dash.cloudflare.com.
 2. Vá em **Workers & Pages → Create → Import a repository** e conecte o GitHub. Escolha o repositório `agenda-spacomulher`.
 3. Configure:
-   - **Project name**: `agenda-spaco-mulher` (precisa ser exatamente esse nome)
+   - **Project name**: `agenda-spacomulher` (precisa ser exatamente esse nome, igual ao de `vite.config.ts`)
    - **Branch de produção**: `sem-lovable` (depois do passo 8, troque para `main`)
-   - **Build command**: `bun install && bun run build`
+   - **Build command**: `bun run build`
    - **Deploy command**: `bun run deploy`
    - **Variáveis:** não precisa. A URL e a chave pública do Supabase já estão no arquivo `.env.production`.
 4. Clique em **Deploy**. No fim, aparece o endereço do site (`...workers.dev`). Volte ao passo 3.3 e preencha as URLs no Supabase.
