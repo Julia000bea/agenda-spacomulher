@@ -31,7 +31,7 @@ export default defineConfig(({ command }) => ({
               nodeCompat: true,
               deployConfig: true,
               // Precisa ser igual ao "Project name" criado na Cloudflare (ver MIGRACAO.md).
-              wrangler: { name: "agenda-spacomulher" },
+              wrangler: { name: "agenda" },
             },
           }),
         ]
