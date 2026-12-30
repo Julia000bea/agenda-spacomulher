@@ -70,9 +70,7 @@ Com isso, o GitHub faz uma chamada diária ao banco para o Supabase grátis não
    - **Branch de produção**: `sem-lovable` (depois do passo 8, troque para `main`)
    - **Build command**: `bun install && bun run build`
    - **Deploy command**: `bun run deploy`
-   - **Build variables** (em "Advanced settings"):
-     - `VITE_SUPABASE_URL` = Project URL do Supabase
-     - `VITE_SUPABASE_PUBLISHABLE_KEY` = chave publishable do Supabase
+   - **Variáveis:** não precisa. A URL e a chave pública do Supabase já estão no arquivo `.env.production`.
 4. Clique em **Deploy**. No fim, aparece o endereço do site (`...workers.dev`). Volte ao passo 3.3 e preencha as URLs no Supabase.
 
 Toda vez que o código mudar no GitHub, a Cloudflare publica de novo sozinha.
