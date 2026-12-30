@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { CalendarHeart, Users, Sparkles, MessageCircleHeart, ChartNoAxesCombined, Moon, Sun, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { clearData, loadData, setState, useStore } from "@/lib/store";
+import { clearData, loadData, refreshData, setState, useStore } from "@/lib/store";
 import { LOGO_URL } from "@/lib/brand";
 
 /** Minutes without any touch/click/typing before the session is closed. */
@@ -43,6 +43,10 @@ function AppShell() {
 
   useEffect(() => {
     void loadData();
+    // Ao voltar para o app (ex.: celular), busca novidades como lembretes enviados automaticamente.
+    const onVisible = () => { if (document.visibilityState === "visible") refreshData(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
   useEffect(() => {

@@ -15,6 +15,8 @@ const empty = (): State => ({
   appointments: [],
   template: DEFAULT_TEMPLATE,
   theme: "light",
+  lembreteAuto: false,
+  lembreteHora: 9,
   loaded: false,
 });
 
@@ -25,7 +27,10 @@ const emit = () => listeners.forEach((l) => l());
 // ---- row mapping (database <-> app) ----
 type ClienteRow = { id: string; nome: string; whatsapp: string; data_nascimento: string | null; observacoes: string; consentimento_lgpd: boolean; consentimento_em: string };
 type ServicoRow = { id: string; nome: string; duracao_min: number; preco: number };
-type AtendRow = { id: string; cliente_id: string; servico_id: string; data: string; horario: string; situacao: string; lembrete_enviado_em: string | null };
+type AtendRow = {
+  id: string; cliente_id: string; servico_id: string; data: string; horario: string; situacao: string;
+  lembrete_enviado_em: string | null; lembrete_via: Appointment["lembrete_via"]; lembrete_erro: string | null;
+};
 
 const toClient = (r: ClienteRow): Client => ({
   id: r.id, name: r.nome, phone: r.whatsapp, birth: r.data_nascimento ?? "", notes: r.observacoes,
@@ -40,11 +45,29 @@ const fromService = (s: Service) => ({ id: s.id, nome: s.name, duracao_min: s.du
 const toAppt = (r: AtendRow): Appointment => ({
   id: r.id, clientId: r.cliente_id, serviceId: r.servico_id, date: r.data, time: r.horario.slice(0, 5),
   status: r.situacao as Appointment["status"], lembrete_enviado_em: r.lembrete_enviado_em,
+  lembrete_via: r.lembrete_via ?? null, lembrete_erro: r.lembrete_erro ?? null,
 });
 const fromAppt = (a: Appointment) => ({
-  id: a.id, cliente_id: a.clientId, servico_id: a.serviceId, data: a.date, horario: a.time,
-  situacao: a.status, lembrete_enviado_em: a.lembrete_enviado_em ?? null,
+  id: a.id, cliente_id: a.clientId, servico_id: a.serviceId, data: a.date, horario: a.time, situacao: a.status,
 });
+/** Campos do lembrete só vão para o banco quando o app de fato os mudou. Assim, editar um atendimento com a
+ *  tela desatualizada não apaga um lembrete que o envio automático mandou nesse meio-tempo. */
+const reminderFields = (a: Appointment) => ({
+  lembrete_enviado_em: a.lembrete_enviado_em ?? null,
+  lembrete_via: a.lembrete_enviado_em ? (a.lembrete_via ?? "manual") : null,
+  lembrete_erro: a.lembrete_enviado_em ? null : (a.lembrete_erro ?? null),
+});
+export function appointmentRows(prev: Appointment[], upserts: Appointment[]) {
+  const before = new Map(prev.map((x) => [x.id, x]));
+  const withReminder: (ReturnType<typeof fromAppt> & ReturnType<typeof reminderFields>)[] = [];
+  const plain: ReturnType<typeof fromAppt>[] = [];
+  for (const a of upserts) {
+    const p = before.get(a.id);
+    if (!p || (p.lembrete_enviado_em ?? null) !== (a.lembrete_enviado_em ?? null)) withReminder.push({ ...fromAppt(a), ...reminderFields(a) });
+    else plain.push(fromAppt(a));
+  }
+  return { withReminder, plain };
+}
 
 /** Loads all of the signed-in user's data. RLS limits every query to her own rows. */
 export async function loadData() {
@@ -53,9 +76,10 @@ export async function loadData() {
     supabase.from("clientes").select("*"),
     supabase.from("servicos").select("*").order("created_at"),
     supabase.from("atendimentos").select("*"),
-    supabase.from("configuracoes").select("mensagem_lembrete, tema").maybeSingle(),
+    supabase.from("configuracoes").select("mensagem_lembrete, tema, lembrete_auto, lembrete_hora").maybeSingle(),
   ]);
   if (current !== generation) return;
+  lastLoad = Date.now();
   const err = c.error ?? s.error ?? a.error ?? cfg.error;
   if (err) {
     toast.error("Não foi possível carregar os dados. Verifique a internet e tente de novo.");
@@ -68,9 +92,19 @@ export async function loadData() {
     appointments: (a.data as AtendRow[]).map(toAppt),
     template: cfg.data?.mensagem_lembrete ?? DEFAULT_TEMPLATE,
     theme: cfg.data?.tema === "dark" ? "dark" : "light",
+    lembreteAuto: cfg.data?.lembrete_auto === true,
+    lembreteHora: typeof cfg.data?.lembrete_hora === "number" ? cfg.data.lembrete_hora : 9,
     loaded: true,
   };
   emit();
+}
+
+/** Recarrega os dados depois das gravações pendentes (ex.: ao voltar para o app, para ver lembretes automáticos). */
+let lastLoad = 0;
+export function refreshData(minIntervalMs = 60_000) {
+  if (!state.loaded || Date.now() - lastLoad < minIntervalMs) return;
+  lastLoad = Date.now();
+  queue = queue.then(() => loadData()).catch(() => undefined);
 }
 
 export function clearData() {
@@ -104,11 +138,18 @@ async function persist(prev: State, next: State, current: number) {
   if (appointmentDeletes.length) steps.push(() => supabase.from("atendimentos").delete().in("id", appointmentDeletes));
   if (c.upserts.length) steps.push(() => supabase.from("clientes").upsert(c.upserts.map(fromClient)));
   if (s.upserts.length) steps.push(() => supabase.from("servicos").upsert(s.upserts.map(fromService)));
-  if (a.upserts.length) steps.push(() => supabase.from("atendimentos").upsert(a.upserts.map(fromAppt)));
+  if (a.upserts.length) {
+    const rows = appointmentRows(prev.appointments, a.upserts);
+    if (rows.withReminder.length) steps.push(() => supabase.from("atendimentos").upsert(rows.withReminder));
+    if (rows.plain.length) steps.push(() => supabase.from("atendimentos").upsert(rows.plain));
+  }
   if (c.deletes.length) steps.push(() => supabase.from("clientes").delete().in("id", c.deletes));
   if (s.deletes.length) steps.push(() => supabase.from("servicos").delete().in("id", s.deletes));
-  if (prev.template !== next.template || prev.theme !== next.theme)
-    steps.push(() => supabase.from("configuracoes").upsert({ mensagem_lembrete: next.template, tema: next.theme }, { onConflict: "user_id" }));
+  if (prev.template !== next.template || prev.theme !== next.theme || prev.lembreteAuto !== next.lembreteAuto || prev.lembreteHora !== next.lembreteHora)
+    steps.push(() => supabase.from("configuracoes").upsert(
+      { mensagem_lembrete: next.template, tema: next.theme, lembrete_auto: next.lembreteAuto, lembrete_hora: next.lembreteHora },
+      { onConflict: "user_id" },
+    ));
   for (const step of steps) {
     if (current !== generation) return false;
     const { error } = await step();

@@ -131,7 +131,12 @@ function Agenda() {
                       <p className="font-bold">{c?.name ?? "Cliente removida"}</p>
                       <StatusChip status={a.status} />
                       {a.lembrete_enviado_em && a.status === "agendado" && (
-                        <span className="chip bg-success text-success-foreground">Lembrete enviado</span>
+                        <span className="chip bg-success text-success-foreground">
+                          {a.lembrete_via === "automatico" ? "Lembrete enviado ✓ auto" : "Lembrete enviado"}
+                        </span>
+                      )}
+                      {!a.lembrete_enviado_em && a.lembrete_erro && a.status === "agendado" && (
+                        <span className="chip bg-destructive/10 text-destructive" title={a.lembrete_erro}>Lembrete não enviado</span>
                       )}
                     </div>
                     <p className="text-sm text-muted-foreground">
