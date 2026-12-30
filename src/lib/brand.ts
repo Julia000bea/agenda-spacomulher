@@ -1,2 +1,2 @@
-// Logo servido a partir de public/logo.png (substitua pelo arquivo original em alta resolução).
+// Logo (monograma SM) servido a partir de public/logo.png.
 export const LOGO_URL = "/logo.png";
