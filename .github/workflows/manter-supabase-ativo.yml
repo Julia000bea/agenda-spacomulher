@@ -1,7 +1,9 @@
 # Faz uma chamada leve ao banco todo dia para o Supabase grátis não pausar o projeto
-# (ele pausa após 7 dias com pouca atividade).
-# Configure em GitHub → Settings → Secrets and variables → Actions:
-#   SUPABASE_URL  e  SUPABASE_PUBLISHABLE_KEY
+# (ele pausa depois de alguns dias sem uso). Não lê nem altera nenhum dado: só chama ping().
+#
+# Funciona sem configurar nada: usa a URL e a chave PÚBLICA (publishable) do projeto,
+# as mesmas que já vão no app. Se trocar de projeto, cadastre em
+# GitHub → Settings → Secrets and variables → Actions: SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY.
 name: Manter Supabase ativo
 on:
   schedule:
@@ -10,9 +12,15 @@ on:
 jobs:
   ping:
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://yreargiqurlwyatlxwjb.supabase.co' }}
+      SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_G81cN93t3JsTR2YvK1jbkQ_4z0io61O' }}
     steps:
       - name: Ping no banco
         run: |
-          curl -fsS -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/ping" \
-            -H "apikey: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}" \
+          curl -fsS --retry 3 --retry-delay 20 --retry-all-errors \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/ping" \
+            -H "apikey: $SUPABASE_KEY" \
             -H "Content-Type: application/json" -d '{}'
+          echo
+          echo "Supabase ativo."
