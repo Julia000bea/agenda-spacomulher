@@ -27,6 +27,7 @@ export type Database = {
           situacao: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cliente_id: string
           created_at?: string
@@ -80,6 +81,7 @@ export type Database = {
           user_id: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           consentimento_em?: string
           consentimento_lgpd?: boolean
@@ -111,6 +113,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           mensagem_lembrete: string
           tema?: string
@@ -134,6 +137,7 @@ export type Database = {
           preco: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duracao_min: number
