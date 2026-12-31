@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -22,6 +22,9 @@ export type Database = {
           horario: string
           id: string
           lembrete_enviado_em: string | null
+          lembrete_erro: string | null
+          lembrete_tentativas: number
+          lembrete_via: string | null
           periodo: unknown
           servico_id: string
           situacao: string
@@ -35,6 +38,9 @@ export type Database = {
           horario: string
           id?: string
           lembrete_enviado_em?: string | null
+          lembrete_erro?: string | null
+          lembrete_tentativas?: number
+          lembrete_via?: string | null
           periodo?: unknown
           servico_id: string
           situacao?: string
@@ -47,6 +53,9 @@ export type Database = {
           horario?: string
           id?: string
           lembrete_enviado_em?: string | null
+          lembrete_erro?: string | null
+          lembrete_tentativas?: number
+          lembrete_via?: string | null
           periodo?: unknown
           servico_id?: string
           situacao?: string
@@ -108,6 +117,8 @@ export type Database = {
       }
       configuracoes: {
         Row: {
+          lembrete_auto: boolean
+          lembrete_hora: number
           mensagem_lembrete: string
           tema: string
           updated_at: string
@@ -115,12 +126,16 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          lembrete_auto?: boolean
+          lembrete_hora?: number
           mensagem_lembrete: string
           tema?: string
           updated_at?: string
           user_id?: string
         }
         Update: {
+          lembrete_auto?: boolean
+          lembrete_hora?: number
           mensagem_lembrete?: string
           tema?: string
           updated_at?: string
@@ -161,7 +176,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      ping: { Args: Record<PropertyKey, never>; Returns: number }
+      verificar_segredo_cron: { Args: { s: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
@@ -294,3 +310,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

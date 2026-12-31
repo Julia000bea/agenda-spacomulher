@@ -121,7 +121,7 @@ export function AppointmentForm({
             <Btn type="button" variant="soft" className="w-full py-2" disabled={loading} onClick={suggest}>
               <Sparkles className="h-4 w-4" /> {loading ? "Analisando a agenda…" : "Sugerir horários livres"}
             </Btn>
-            {suggestions?.length === 0 && <p className="text-sm text-muted-foreground">Nenhum horário livre para esse serviço nesse dia (08:00–19:00).</p>}
+            {suggestions?.length === 0 && <p className="text-sm text-muted-foreground">Nenhum horário livre para esse serviço nesse dia (08:00–19:00, sem horários que já passaram).</p>}
             {suggestions?.map((sg) => (
               <button key={sg.time} type="button" onClick={() => setTime(sg.time)}
                 className={`block w-full rounded-lg border bg-card p-2 text-left text-sm ${time === sg.time ? "border-primary" : ""}`}>

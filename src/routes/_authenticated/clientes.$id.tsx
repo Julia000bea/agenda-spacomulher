@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Download, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { setState, useStore } from "@/lib/store";
+import { slugify } from "@/lib/schedule";
 import { ClientForm } from "@/components/app/ClientForm";
 import { ConfirmButton } from "@/components/app/ConfirmButton";
 import { Btn, StatusChip } from "@/components/app/ui";
@@ -66,9 +67,12 @@ function Ficha() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `dados-${c.name.toLowerCase().replace(/[^a-z0-9]+/gi, "-")}.json`;
+    link.download = `dados-${slugify(c.name)}.json`;
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    // Revogar só depois: no Safari/iPhone revogar na hora cancela o download.
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
     toast.success("Arquivo com os dados baixado");
   }
 

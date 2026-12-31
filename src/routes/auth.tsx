@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Btn, ErrorMsg, Field } from "@/components/app/ui";
-import logoAsset from "@/assets/logo.png.asset.json";
+import { LOGO_URL } from "@/lib/brand";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -78,7 +78,7 @@ function AuthPage() {
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center">
-          <img src={logoAsset.url} alt="Logo Spaço Mulher" className="h-20 w-20 rounded-full object-cover shadow-md" />
+          <img src={LOGO_URL} alt="Logo Spaço Mulher" className="h-20 w-20 rounded-full object-cover shadow-md" />
           <p className="mt-3 font-display text-lg font-semibold uppercase tracking-[0.14em] text-primary">
             Spaço<span className="font-light">Mulher</span>
           </p>

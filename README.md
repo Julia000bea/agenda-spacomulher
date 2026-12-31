@@ -1,3 +1,5 @@
+> **Como publicar sem o Lovable:** veja [MIGRACAO.md](./MIGRACAO.md).
+
 # Clínica Spaço Mulher
 
 Quero criar o protótipo de um sistema de gestão para uma clínica de estética.
@@ -62,23 +64,13 @@ PRÓXIMOS PASSOS PREVISTOS
 
 Banco de dados online (ex.: Supabase), lembretes de amanhã em lista única, horários livres do dia e pacotes de sessões.
 
-This project was built with [Lovable](https://lovable.dev).
+## Desenvolvimento
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/5a176aa8-f21b-545e-aecc-2821bb370bde).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Precisa do [Bun](https://bun.sh). Passo a passo completo de publicação em [MIGRACAO.md](./MIGRACAO.md).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+cp .env.example .env   # preencha com os dados do seu Supabase
+bun install
+bun run dev            # http://localhost:3000
+bun run test
 ```

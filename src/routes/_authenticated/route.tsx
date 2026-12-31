@@ -3,8 +3,8 @@ import { useEffect } from "react";
 import { CalendarHeart, Users, Sparkles, MessageCircleHeart, ChartNoAxesCombined, Moon, Sun, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { clearData, loadData, setState, useStore } from "@/lib/store";
-import logoAsset from "@/assets/logo.png.asset.json";
+import { clearData, loadData, refreshData, setState, useStore } from "@/lib/store";
+import { LOGO_URL } from "@/lib/brand";
 
 /** Minutes without any touch/click/typing before the session is closed. */
 const IDLE_MINUTES = 30;
@@ -43,6 +43,10 @@ function AppShell() {
 
   useEffect(() => {
     void loadData();
+    // Ao voltar para o app (ex.: celular), busca novidades como lembretes enviados automaticamente.
+    const onVisible = () => { if (document.visibilityState === "visible") refreshData(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
   useEffect(() => {
@@ -76,7 +80,7 @@ function AppShell() {
       <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
           <Link to="/" className="flex items-center gap-2 leading-none">
-            <img src={logoAsset.url} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover sm:h-9 sm:w-9" />
+            <img src={LOGO_URL} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover sm:h-9 sm:w-9" />
             <span>
               <span className="block font-display text-lg font-semibold uppercase tracking-[0.1em] text-primary sm:text-xl sm:tracking-[0.12em]">
                 Spaço<span className="font-light">Mulher</span>

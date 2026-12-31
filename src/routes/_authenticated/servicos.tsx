@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { setState, uid, useStore } from "@/lib/store";
-import { brl } from "@/lib/schedule";
+import { brl, durationConflicts, parsePrice } from "@/lib/schedule";
 import type { Service } from "@/lib/types";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Btn, ErrorMsg, Field, PageTitle } from "@/components/app/ui";
@@ -77,6 +77,7 @@ function Servicos() {
 }
 
 function ServiceForm({ service, onDone }: { service?: Service | undefined; onDone: () => void }) {
+  const s = useStore();
   const [name, setName] = useState(service?.name ?? "");
   const [duration, setDuration] = useState(String(service?.duration ?? 60));
   const [price, setPrice] = useState(String(service?.price ?? ""));
@@ -85,10 +86,17 @@ function ServiceForm({ service, onDone }: { service?: Service | undefined; onDon
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const d = Number(duration);
-    const p = Number(price.replace(",", "."));
+    const p = parsePrice(price);
     if (!name.trim()) return setError("Informe o nome do serviço.");
     if (!Number.isInteger(d) || d < 5 || d > 600) return setError("Duração deve ser entre 5 e 600 minutos.");
-    if (!Number.isFinite(p) || p < 0 || price === "") return setError("Informe um preço válido.");
+    if (!Number.isFinite(p) || p < 0) return setError("Informe um preço válido, ex.: 150 ou 150,50.");
+    if (service && d !== service.duration) {
+      const clash = durationConflicts(s.appointments, s.services, service.id, d);
+      if (clash.length) {
+        const [y, m, day] = clash[0]!.date.split("-");
+        return setError(`Com ${d} min, ${clash.length === 1 ? "um atendimento passaria" : `${clash.length} atendimentos passariam`} a bater com outro horário (ex.: ${day}/${m}/${y} às ${clash[0]!.time}). Remarque antes de mudar a duração.`);
+      }
+    }
     const data = { id: service?.id ?? uid(), name: name.trim(), duration: d, price: p };
     const saved = await setState((st) => ({
       ...st,

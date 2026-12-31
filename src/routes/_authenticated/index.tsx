@@ -10,7 +10,7 @@ import { Btn, NotesBadge, StatusChip } from "@/components/app/ui";
 import { ConfirmButton } from "@/components/app/ConfirmButton";
 import { ReminderBanner, markReminder } from "@/components/app/ReminderBanner";
 import { cn } from "@/lib/utils";
-import logoAsset from "@/assets/logo.png.asset.json";
+import { LOGO_URL } from "@/lib/brand";
 
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
@@ -63,7 +63,7 @@ function Agenda() {
   return (
     <div>
       <div className="mb-5 flex flex-col items-center text-center">
-        <img src={logoAsset.url} alt="Logo Spaço Mulher" className="h-16 w-16 rounded-full object-cover shadow-md sm:h-20 sm:w-20 md:h-24 md:w-24" />
+        <img src={LOGO_URL} alt="Logo Spaço Mulher" className="h-16 w-16 rounded-full object-cover shadow-md sm:h-20 sm:w-20 md:h-24 md:w-24" />
         <p className="mt-2 font-display text-base font-semibold uppercase tracking-[0.14em] text-primary sm:text-lg">
           Spaço<span className="font-light">Mulher</span>
         </p>
@@ -131,7 +131,12 @@ function Agenda() {
                       <p className="font-bold">{c?.name ?? "Cliente removida"}</p>
                       <StatusChip status={a.status} />
                       {a.lembrete_enviado_em && a.status === "agendado" && (
-                        <span className="chip bg-success text-success-foreground">Lembrete enviado</span>
+                        <span className="chip bg-success text-success-foreground">
+                          {a.lembrete_via === "automatico" ? "Lembrete enviado ✓ auto" : "Lembrete enviado"}
+                        </span>
+                      )}
+                      {!a.lembrete_enviado_em && a.lembrete_erro && a.status === "agendado" && (
+                        <span className="chip bg-destructive/10 text-destructive" title={a.lembrete_erro}>Lembrete não enviado</span>
                       )}
                     </div>
                     <p className="text-sm text-muted-foreground">

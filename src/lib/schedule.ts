@@ -79,3 +79,24 @@ export const hhmm = (iso: string) => {
   const d = new Date(iso);
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
+
+/** Aceita "150", "150,50", "1.234,56" e "1234.56". Retorna NaN se inválido. */
+export function parsePrice(raw: string): number {
+  const t = raw.trim().replace(/^R\$\s*/i, "");
+  if (!t) return NaN;
+  const normalized = t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t;
+  return /^\d+(\.\d{1,2})?$/.test(normalized) ? Number(normalized) : NaN;
+}
+
+/** Atendimentos que passariam a se sobrepor se o serviço mudar de duração. */
+export function durationConflicts(appts: Appointment[], services: Service[], serviceId: string, newDuration: number) {
+  const changed = services.map((s) => (s.id === serviceId ? { ...s, duration: newDuration } : s));
+  return appts.filter(
+    (a) => a.serviceId === serviceId && a.status !== "cancelado" &&
+      findConflict(appts, changed, { date: a.date, time: a.time, serviceId, id: a.id }) !== null,
+  );
+}
+
+/** Nome de arquivo seguro, sem acentos: "Ana Júlia" -> "ana-julia". */
+export const slugify = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cliente";

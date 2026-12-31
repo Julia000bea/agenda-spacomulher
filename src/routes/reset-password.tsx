@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Btn, ErrorMsg, Field } from "@/components/app/ui";
-import logoAsset from "@/assets/logo.png.asset.json";
+import { LOGO_URL } from "@/lib/brand";
 import { hasRecoveryIntent } from "@/lib/password-recovery";
 
 export const Route = createFileRoute("/reset-password")({
@@ -83,7 +83,7 @@ export function ResetPasswordPage() {
     <div className="flex min-h-screen items-center justify-center px-4 py-8">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center">
-          <img src={logoAsset.url} alt="Logo Spaço Mulher" className="h-20 w-20 rounded-full object-cover shadow-md" />
+          <img src={LOGO_URL} alt="Logo Spaço Mulher" className="h-20 w-20 rounded-full object-cover shadow-md" />
           <p className="mt-3 font-display text-lg font-semibold uppercase text-primary">Spaço Mulher</p>
         </div>
         <div className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm">

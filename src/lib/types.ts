@@ -17,6 +17,10 @@ export type Appointment = {
   time: string;
   status: Status;
   lembrete_enviado_em?: string | null;
+  /** Como o lembrete foi enviado (preenchido pelo app ou pelo envio automático). */
+  lembrete_via?: "manual" | "automatico" | null;
+  /** Último erro do envio automático (só leitura no app). */
+  lembrete_erro?: string | null;
 };
 export type State = {
   services: Service[];
@@ -24,5 +28,9 @@ export type State = {
   appointments: Appointment[];
   template: string;
   theme: "light" | "dark";
+  /** Envio automático de lembretes pelo WhatsApp (YCloud). */
+  lembreteAuto: boolean;
+  /** Hora (Brasília) em que o envio automático começa, para os atendimentos do dia seguinte. */
+  lembreteHora: number;
   loaded: boolean;
 };
